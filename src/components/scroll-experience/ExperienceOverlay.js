@@ -12,7 +12,7 @@ export function createOverlay(section, stages, { onJump } = {}) {
   const rail = $('xp-rail');
   const stageEl = $('xp-stage');
   const els = { num: $('xp-num'), title: $('xp-title'), headline: $('xp-headline'), desc: $('xp-desc'), tags: $('xp-tags'), current: $('xp-current') };
-  const progressFill = $('xp-progress-fill');
+  const pipe = $('pipeline');
   const detailList = $('xp-detail-list');
 
   // rail
@@ -30,6 +30,17 @@ export function createOverlay(section, stages, { onJump } = {}) {
     rail.appendChild(li);
     return b;
   });
+
+  // bottom pipeline: node + name (revealed when reached) + connector filling with progress
+  pipe.innerHTML = `<span class="pipeline__glow" aria-hidden="true"></span>` + stages.map((s, i) => `
+    <div class="pipe" data-i="${i}">
+      <button type="button" class="pipe__node" aria-label="Stage ${s.num}: ${s.title}"><b>${s.num}</b></button>
+      <span class="pipe__name">${s.title}</span>
+      ${i < stages.length - 1 ? '<span class="pipe__link"><i></i></span>' : ''}
+    </div>`).join('');
+  const pipes = [...pipe.querySelectorAll('.pipe')];
+  const links = pipes.map((p) => p.querySelector('.pipe__link i'));
+  pipes.forEach((p, i) => p.querySelector('.pipe__node').addEventListener('click', () => onJump && onJump(i)));
 
   // wall section detail
   const detailItems = WALL_SECTION.map((w, i) => {
@@ -54,6 +65,12 @@ export function createOverlay(section, stages, { onJump } = {}) {
 
   function setStage(i) {
     current = i;
+    pipes.forEach((p, k) => {
+      p.classList.toggle('is-active', k === i);
+      p.classList.toggle('is-done', k < i);
+      const n = p.querySelector('.pipe__node');
+      if (k === i) n.setAttribute('aria-current', 'step'); else n.removeAttribute('aria-current');
+    });
     buttons.forEach((b, k) => {
       b.classList.toggle('is-active', k === i);
       b.classList.toggle('is-done', k < i);
@@ -66,6 +83,7 @@ export function createOverlay(section, stages, { onJump } = {}) {
     gsap.fromTo(stageEl, { autoAlpha: 0.15, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: 'power3.out' });
   }
   buttons[0].classList.add('is-active');
+  pipes[0].classList.add('is-active');
 
   const vertical = () => !matchMedia('(max-width: 820px)').matches;
 
@@ -76,8 +94,12 @@ export function createOverlay(section, stages, { onJump } = {}) {
     if (i < 0) i = stages.length - 1;
     if (i !== current) setStage(i);
 
-    const f = Math.min(1, pct / 100);
-    progressFill.style.transform = `scaleX(${f})`;
+    links.forEach((l, k) => {
+      if (!l) return;
+      const st = stages[k];
+      const local = Math.max(0, Math.min(1, (pct - st.start) / (st.end - st.start)));
+      l.style.transform = `scaleX(${local.toFixed(4)})`;
+    });
     const railF = Math.min(1, pct / stages[stages.length - 1].start);
     fill.style.transform = vertical() ? `scaleY(${railF})` : `scaleX(${railF})`;
 

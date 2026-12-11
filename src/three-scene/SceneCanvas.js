@@ -151,6 +151,7 @@ export async function createSceneCanvas({ canvas, quality, reducedMotion, onProg
 
   function render(time = 0) {
     adapt(performance.now());
+    if (blueprint.lines.visible) blueprint.material.uniforms.uTime.value = time;
     rig.apply(camera, width, height, time);
     composer.render();
   }

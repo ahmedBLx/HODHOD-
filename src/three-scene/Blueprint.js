@@ -58,14 +58,35 @@ export function buildBlueprint(ctx, sources) {
 
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  const mat = new THREE.LineBasicMaterial({ color: '#c9a36b', transparent: true, opacity: 0.85, depthWrite: false });
+  // HDR line shader: base bronze glow + a bright light-scan sweeping diagonally
+  // across the drawing (values > 1 are picked up by the bloom pass).
+  const mat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uOpacity: { value: 0.9 },
+      uColor: { value: new THREE.Color('#c9a36b') },
+      uHot: { value: new THREE.Color(1.0, 0.7, 0.4) },
+    },
+    vertexShader: `varying vec3 vW;
+      void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform float uTime; uniform float uOpacity; uniform vec3 uColor; uniform vec3 uHot; varying vec3 vW;
+      void main() {
+        float d = (vW.x - vW.z) * 0.55 + vW.y * 0.4;
+        float s = mod(uTime * 1.5, 13.0) - 6.5;
+        float band = exp(-pow((d - s) * 1.4, 2.0));
+        float pulse = 0.9 + 0.1 * sin(uTime * 1.2);
+        vec3 c = uColor * pulse * 1.2 + uHot * band * 1.5;
+        gl_FragColor = vec4(c, uOpacity * (0.65 + 0.7 * band));
+      }`,
+    transparent: true, depthWrite: false,
+  });
   const lines = new THREE.LineSegments(geo, mat);
   lines.name = 'Blueprint';
   lines.renderOrder = 5;
   scene.add(lines);
 
   function animate(tl) {
-    tl.fromTo(mat, { opacity: 0.85 }, { opacity: 0, duration: 4.2, ease: 'power1.in' }, 0.4);
+    tl.fromTo(mat.uniforms.uOpacity, { value: 0.9 }, { value: 0, duration: 4.2, ease: 'power1.in' }, 0.4);
     tl.set(lines, { visible: false }, 4.7);
   }
   return { animate, lines, material: mat };

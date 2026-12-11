@@ -14,6 +14,20 @@ A landing page for **Beyond Walls Interior Design**. As the visitor scrolls, one
 
 Everything is scrubbed by scroll (GSAP ScrollTrigger) and fully reversible.
 
+## v5 — editorial first view
+
+- **First view:** a calm, light editorial hero in bone and ink: a large serif headline, a render of the finished room, and a fact strip. It replaces the v4 hero lighting.
+- **On the first scroll:** the hero stays pinned while its light dims and the content steps back. The 3D blueprint emerges behind it, and the transformation follows.
+- **Navbar:** transparent and minimal, with a thin underline on the active link. Dark text over the light hero, light text over the dark sections, and a blurred bar once you scroll. This replaces the v4 bronze capsule.
+- The cursor glow is turned off on the home page, and the blueprint light-scan is softer.
+
+## v4 — light & finish
+
+- **Hero lighting:** a bright light-scan sweeps across the 3D blueprint (a custom HDR line shader that the bloom picks up), with swaying light beams, a breathing warm halo, a floor glow and floating light motes. The title has a gold shimmer, and the intro runs in CSS so it stays smooth even while the 3D is loading.
+- **Navbar:** a floating bronze capsule with a gold hairline, an inner glow and soft shadows.
+- **Softer UI:** pill buttons and rounded cards, panels, inputs and chips throughout.
+- **Pipeline:** a centred, rounded glass capsule at the bottom of the 3D section. Each step's name appears and glows when you reach it, the connectors fill with scroll, and every node can be clicked.
+
 ## v3 — full website
 
 Pages (hash routes, all in one file): **Home** `#home`, **Services** `#services`, **Process** `#process`, **Projects** `#projects`, **About** `#about`, **Project planner** `#start`.

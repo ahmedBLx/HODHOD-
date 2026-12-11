@@ -79,25 +79,30 @@
   <main class="view" id="home" data-view="home">
     <div id="stage-wrap">
       <section class="hero" id="hero" aria-labelledby="hero-title">
-        <div class="hero__content">
-          <p class="eyebrow hero__eyebrow" data-hero>Beyond Walls <span class="dot"></span> Interior Design</p>
-          <h1 class="hero__title" id="hero-title">
-            <span class="line" data-hero>A space is more</span>
-            <span class="line" data-hero>than what <em>you see.</em></span>
-          </h1>
-          <p class="hero__sub" data-hero>We shape every layer, from the first architectural plan to the final detail.</p>
-          <div class="hero__actions" data-hero>
-            <a class="btn btn--solid" href="#transformation">Explore the Transformation <span class="arrow">↓</span></a>
-            <a class="btn btn--ghost" href="#start">Plan your project</a>
+        <div class="hero__bg" aria-hidden="true"></div>
+        <div class="hero__grid">
+          <div class="hero__content">
+            <p class="hero__eyebrow" data-hero><span>Beyond Walls</span><i></i><span>Interior Design Studio</span></p>
+            <h1 class="hero__title" id="hero-title">
+              <span class="line" data-hero>A space is</span>
+              <span class="line" data-hero>more than</span>
+              <span class="line" data-hero><em>what you see.</em></span>
+            </h1>
+            <p class="hero__sub" data-hero>We shape every layer of a home — structure, systems, light, materials and furniture — from the first plan to the final detail.</p>
+            <div class="hero__actions" data-hero>
+              <a class="btn btn--ink" href="#transformation">See it built <span class="arrow">↓</span></a>
+              <a class="hero__link" href="#start">Plan your project <span>→</span></a>
+            </div>
           </div>
+          <figure class="hero__figure" data-hero>
+            <div class="hero__frame"><img id="hero-img" alt="Finished travertine living room — the final layer of the Beyond Walls transformation (concept render)" /></div>
+            <figcaption><span>07 / 07</span>The finished room <em>· concept render</em></figcaption>
+          </figure>
         </div>
-        <div class="hero__meta" data-hero>
-          <span>Layer 00 — The Plan</span>
-          <span>6.0 × 4.5 × 3.0 m · illustrative living room</span>
-        </div>
-        <div class="hero__scroll" data-hero aria-hidden="true">
-          <span class="hero__mouse"><i></i></span>
-          <span>Scroll to build the room</span>
+        <div class="hero__strip" data-hero>
+          <div><b>07</b><span>Layers, one studio</span></div>
+          <div><b>Brick → Styling</b><span>Every stage designed together</span></div>
+          <div class="hero__cue"><span>Scroll to watch the room being built</span><i aria-hidden="true"></i></div>
         </div>
       </section>
 
@@ -121,7 +126,7 @@
             <p class="eyebrow">Wall section · illustrative</p>
             <ol id="xp-detail-list"></ol>
           </aside>
-          <div class="xp__progress" aria-hidden="true"><span id="xp-progress-fill"></span></div>
+          <nav class="pipeline" id="pipeline" aria-label="Transformation steps"></nav>
           <div class="xp__final" id="xp-final">
             <p class="eyebrow">Beyond Walls</p>
             <h2>Your space.<br><em>Reimagined.</em></h2>

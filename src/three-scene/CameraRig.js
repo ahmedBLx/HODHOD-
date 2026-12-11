@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 
 export const CAMERA_STATES = {
-  hero:  { px: 10.6, py: 7.6, pz: 11.6, tx: 0, ty: 0.9, tz: -0.1, fov: 30, shift: 1, fit: 1, idle: 1 },
+  hero:  { px: 10.6, py: 7.6, pz: 11.6, tx: 0, ty: 0.9, tz: -0.1, fov: 30, shift: 0.4, fit: 1, idle: 1 },
   axo:   { px: 9.8, py: 8.6, pz: 10.8, tx: -0.25, ty: 1.45, tz: -0.35, fov: 32, shift: 1, fit: 1, idle: 0 },
   mep:   { px: 9.0, py: 6.6, pz: 10.2, tx: -0.5, ty: 1.8, tz: -0.6, fov: 32, shift: 1, fit: 1, idle: 0 },
   wall:  { px: 3.3, py: 2.5, pz: 1.0, tx: -1.3, ty: 1.2, tz: -2.15, fov: 46, shift: 0.75, fit: 0.4, idle: 0 },
@@ -66,7 +66,7 @@ export function createCameraRig({ reducedMotion = false } = {}) {
 
     camera.fov = rig.fov * (narrow ? 1 + 0.32 * (1 - rig.fit) : 1);
     camera.aspect = aspect;
-    if (narrow) camera.setViewOffset(w, h, 0, h * (0.11 * rig.shift - 0.4 * rig.idle), w, h);
+    if (narrow) camera.setViewOffset(w, h, 0, h * (0.11 * rig.shift - 0.04 * rig.idle), w, h);
     else camera.setViewOffset(w, h, -w * 0.15 * rig.shift, 0, w, h);
     camera.updateProjectionMatrix();
   }
