@@ -1,0 +1,73 @@
+# Beyond Walls — The Art of Transformation
+
+A landing page for **Beyond Walls Interior Design**. As the visitor scrolls, one living room (illustrative size: 6.0 × 4.5 × 3.0 m) is built in real 3D, layer by layer:
+
+| % of scroll | Layer | What happens |
+|---|---|---|
+| 0–12 | 01 Raw Structure | The concrete slab rises, the clay-brick walls go up course by course, then the columns, beam and lintels appear and the ceiling slab lowers into place |
+| 12–25 | 02 Engineering | Walls move apart (exploded view); conduits draw along their routes; boxes, lighting points, concealed AC, refrigerant lines and drain appear |
+| 25–40 | 03 Wall Preparation | Camera moves close to the wall; mesh, base plaster, skim, primer and paint sweep across in steps, separate outward, then return |
+| 40–52 | 04 Ceiling Design | Metal framework, gypsum boards and bulkhead, cove LED, downlights and ring pendant appear, then the lights fade up |
+| 52–67 | 05 Materials | Screed, then adhesive, then travertine tiles one by one; skirting, oak slats, stone feature wall, door, window, faceplates |
+| 67–84 | 06 Interior Design | The rug unrolls, sofa modules glide in, the table assembles, chairs move into place, then the media wall and curtains |
+| 84–100 | 07 Final Reveal | Styling objects appear, the exploded view closes and the camera moves into the room: “Your space. Reimagined.” |
+
+Everything is scrubbed by scroll (GSAP ScrollTrigger) and fully reversible.
+
+## Open it
+
+- **Quickest:** double-click `dist/index.html`. It is one self-contained file and works offline. The fonts load from Google Fonts when you're online.
+- **Develop** (requires Node.js 18+):
+  ```bash
+  npm install
+  npm run dev      # http://localhost:5173
+  npm run build    # rebuilds dist/index.html
+  ```
+
+## Deploy
+
+Upload `dist/index.html` to any static host (Netlify drop, Vercel, GitHub Pages, cPanel). Nothing else is needed.
+
+## Things to edit
+
+- **Copy for the 7 stages:** `src/content/site.js`
+- **Contact form endpoint:** `FORM_CONFIG.endpoint` in `src/content/site.js`. While it's empty, the form validates and shows a *demo-mode* confirmation, and **inquiries are not sent anywhere**.
+- **Projects:** `src/components/projects/projects.js`. These are currently renders of the 3D model, labelled **Concept study**. Replace them with real projects when you have them.
+- **Services:** `index.html` → `#services`. Remove “Custom Furniture Design” if you don't offer it.
+
+## Structure
+
+```
+src/
+  main.js                         boot, loader, fallback switch
+  content/site.js                 editorial copy, wall-section list, form config
+  styles/main.css                 design system + dedicated mobile layout
+  components/
+    navigation/  hero/  projects/  contact/  common/
+    scroll-experience/
+      ScrollExperience.js         lazy-loads 3D, builds timeline, ScrollTrigger
+      ExperienceOverlay.js        01/07 counter, rail, layer info, wall detail, final CTA
+      fallback.js                 static stage sequence when WebGL is unavailable
+  three-scene/
+    SceneCanvas.js                renderer, environment, assembles layers
+    CameraRig.js                  axonometric → wall close-up → ceiling → interior
+    Lighting.js  Blueprint.js  materials.js  textures.js  config.js  helpers.js
+    layers/  Structure  Electrical  WallPreparation  Ceiling  Finishes  Furniture  Decoration
+  assets/renders/                 stills of the model (fallback + concept studies)
+```
+
+## Technical notes
+
+- **Stack:** Vite, Three.js r18x, GSAP 3 + ScrollTrigger. The project folder was empty, so there was no existing framework to keep. Plain ES modules keep it light and make the one-file build possible. The scene modules don't depend on React, so they can be dropped into a Next.js / R3F app later.
+- **Procedural geometry:** the room is built from code-modelled, independently animated groups, named to mirror the requested Blender collections (`02_STRUCTURE`, `05_CEILING`, `07_FURNITURE`, `08_DECOR`, …). **No Blender file or GLB was produced.** To upgrade to hero-quality furniture, swap individual pieces for GLB models inside the matching layer file.
+- **Textures** (brick 215×65 mm with 10 mm mortar and per-brick colour variation, concrete, travertine, oak, linen, bouclé, plaster) are generated at load time from seeded tileable noise, each with a normal map. No image downloads, no licensing questions.
+- **Performance:** the 3D code is lazy-loaded. Geometry and materials are shared, and the tiles and slats are instanced. Only the sun casts shadows. Rendering pauses once the 3D section is off screen. Animations write to Three.js objects directly, so there are no framework re-renders.
+- **Mobile:** separate layout with the stage panel at the bottom; the camera pulls back automatically on portrait screens. Lower pixel ratio and smaller textures; weak devices drop shadows.
+- **Fallbacks:** without WebGL (or if the 3D fails to start), the page shows the seven stages as still renders. `prefers-reduced-motion` turns off scroll smoothing and ambient motion.
+- **Test switches:** `?webgl=off` (force the fallback), `?quality=low`, `?capture` (exposes `window.__bw.setProgress(0-100)`).
+
+## Tested
+
+Rendered in headless Chrome (software WebGL) at 1440×900 and 390×844 (iPhone size), from every stage forward to the final reveal, plus the no-WebGL fallback, form validation and horizontal overflow. **Not yet tested on a real iPhone (Safari) or Android (Chrome)**, so check on your own phones before launch.
+
+The 3D room is an illustrative visualization, not construction or MEP drawings.

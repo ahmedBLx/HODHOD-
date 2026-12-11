@@ -1,0 +1,20 @@
+{
+  "name": "beyond-walls",
+  "version": "1.0.0",
+  "description": "Beyond Walls — Interior Design. Scroll-driven 3D transformation landing page.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "gsap": "^3.15.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.2",
+    "vite-plugin-singlefile": "^2.3.4"
+  },
+  "private": true,
+  "type": "module"
+}
