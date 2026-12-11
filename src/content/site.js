@@ -95,3 +95,102 @@ export const PALETTE = [
   { name: 'Muted olive', hex: '#6F6F52' },
   { name: 'Charcoal', hex: '#1B1714' },
 ];
+
+/* ======================= v3: full website content ======================= */
+
+export const LAYER_NAMES = ['Structure', 'Electrical & HVAC', 'Wall preparation', 'Ceiling & lighting', 'Flooring & finishes', 'Furniture', 'Styling'];
+
+export const SERVICES_FULL = [
+  {
+    title: 'Interior Design', lede: 'One coherent design for the whole space — from layout to the last detail.',
+    includes: ['Brief & lifestyle study', 'Concept direction & mood', 'Lighting concept', 'Furniture & decor selection'],
+    receive: ['Concept presentation', 'Furniture & finish schedules', 'Styling plan'],
+    layers: [3, 4, 5, 6],
+  },
+  {
+    title: 'Space Planning', lede: 'Layouts that make a space feel larger, calmer and easier to live in.',
+    includes: ['Site measurement review', 'Zoning & circulation', 'Furniture layout options', 'Storage planning'],
+    receive: ['Layout plans (options)', 'Final furniture plan'],
+    layers: [0, 5],
+  },
+  {
+    title: '3D Visualization', lede: 'See the finished room before a single wall is touched.',
+    includes: ['3D model of your space', 'Material & lighting studies', 'Revisions on key views'],
+    receive: ['Photoreal still views', 'Layer/axonometric studies'],
+    layers: [0, 1, 2, 3, 4, 5, 6],
+  },
+  {
+    title: 'Material Selection', lede: 'Stone, timber, textiles and metals chosen as one family.',
+    includes: ['Material palette', 'Samples review', 'Finish coordination across rooms'],
+    receive: ['Material board', 'Finish schedule'],
+    layers: [2, 4],
+  },
+  {
+    title: 'Custom Furniture Design', lede: 'Pieces drawn for the room they belong to.',
+    includes: ['Joinery & media walls', 'Bespoke tables, shelving, storage', 'Detail drawings for makers'],
+    receive: ['Design drawings', 'Material & finish specs'],
+    layers: [5],
+  },
+];
+
+/** Service finder: starting point → typical layers + services. */
+export const FINDER = [
+  { key: 'shell', label: 'Raw shell', sub: 'Bare brick & concrete', layers: [0, 1, 2, 3, 4, 5, 6], services: [0, 1, 2, 3, 4],
+    note: 'You’re at layer 01 — the full transformation. We plan structure checks, services and every finish before anything is built.' },
+  { key: 'semi', label: 'Semi-finished', sub: 'Plastered, no finishes', layers: [3, 4, 5, 6], services: [0, 2, 3, 4],
+    note: 'The shell and services are in. Ceiling, lighting, materials and furniture are where the room gets its character.' },
+  { key: 'reno', label: 'Finished — renovating', sub: 'Living in it, wants change', layers: [1, 2, 3, 4, 5, 6], services: [0, 1, 2, 3],
+    note: 'We check what’s behind the walls first, then rework layout, light and finishes with minimal disruption.' },
+  { key: 'furnish', label: 'Just furnishing', sub: 'Finishes stay as they are', layers: [5, 6], services: [0, 1, 4],
+    note: 'We work with your existing finishes and focus on layout, furniture, lighting accents and styling.' },
+];
+
+export const PROCESS_STEPS = [
+  { title: 'Discovery call', what: 'We talk through your space, how you live, your timeline and the budget range you have in mind.',
+    get: 'A clear next step and what to prepare.', need: 'Your brief — the project planner on this site covers it.' },
+  { title: 'Site visit & survey', what: 'We see the space, check its condition and confirm measurements and existing services.',
+    get: 'A survey of the existing space.', need: 'Access to the site and any existing drawings.' },
+  { title: 'Concept & space plan', what: 'Layout options, zoning and a design direction for mood, light and materials.',
+    get: 'Layout options and a concept presentation.', need: 'Feedback and a chosen direction.' },
+  { title: '3D visualization & materials', what: 'The room is modelled in 3D and the material palette is refined with samples.',
+    get: 'Photoreal views and a material board.', need: 'Approval of views and finishes.' },
+  { title: 'Technical coordination', what: 'Electrical, lighting, ceiling, joinery and finish details are drawn and coordinated.',
+    get: 'Drawings and schedules for the build.', need: 'Sign-off before work starts.' },
+  { title: 'Execution follow-up', what: 'The layers go in — services, walls, ceiling, floors, joinery — checked against the design.',
+    get: 'Progress updates at key milestones.', need: 'Quick decisions when site questions come up.' },
+  { title: 'Styling & handover', what: 'Furniture, art, textiles and accent light are placed. The room is finished and handed over.',
+    get: 'A finished, styled space.', need: 'Nothing — just move in.' },
+];
+
+export const CHECKLIST = [
+  'Floor plan or rough sketch with dimensions',
+  'Photos or a short video of the space today',
+  'Which rooms are included in the project',
+  'A budget range you are comfortable with',
+  'Your ideal timeline or move-in date',
+  'Furniture or pieces you want to keep',
+  '3–5 images of spaces you love',
+  'Anything that must not change',
+];
+
+export const FAQ = [
+  { q: 'Do you take projects that start from bare brick?', a: 'Yes — that is exactly what the transformation on our home page shows. Starting from the raw shell lets us plan services, light and finishes together from day one.' },
+  { q: 'Can I see the design before any work begins?', a: 'Yes. We model your space in 3D and share realistic views and material studies, so decisions are made before anything is built.' },
+  { q: 'Can you work with furniture I already own?', a: 'Tell us in your brief. We plan around pieces you want to keep and design the rest of the room to suit them.' },
+  { q: 'Do you design only one room or a whole home?', a: 'Both. The planner lets you describe the size and type of space, and we scope the project from there.' },
+  { q: 'What should I prepare before we talk?', a: 'A floor plan or sketch, photos of the space, a budget range and your timeline. The checklist on the Process page has the full list.' },
+  { q: 'How do I start?', a: 'Use the project planner. It takes about two minutes and gives us everything we need for a useful first conversation.' },
+];
+
+/** Project planner options. */
+export const PLANNER = {
+  types: ['Apartment', 'Villa / House', 'Office', 'Retail / Hospitality', 'Other'],
+  timing: ['As soon as possible', 'In 1–3 months', 'In 3–6 months', 'Just exploring'],
+  budget: ['Prefer to discuss', 'Economy', 'Mid-range', 'Premium', 'Luxury'],
+  styles: [
+    { key: 'warm', name: 'Warm minimal', colors: ['#ECE4D6', '#C9BBA6', '#8A6A4C'] },
+    { key: 'stone', name: 'Stone & oak', colors: ['#D8C8AD', '#A47A4F', '#6E5440'] },
+    { key: 'dark', name: 'Dark luxe', colors: ['#1B1714', '#6E5440', '#B48F58'] },
+    { key: 'soft', name: 'Soft contemporary', colors: ['#F1EDE5', '#CFC2AD', '#7A7A5C'] },
+  ],
+};

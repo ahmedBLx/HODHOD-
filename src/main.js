@@ -1,12 +1,15 @@
 import './styles/main.css';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { initRouter, currentRoute } from './router.js';
 import { initNavigation } from './components/navigation/navigation.js';
+import { initLight } from './components/light/light.js';
 import { initHero } from './components/hero/hero.js';
 import { initReveal } from './components/common/reveal.js';
 import { initProjects } from './components/projects/projects.js';
-import { initContact } from './components/contact/contact.js';
 import { initShowcase } from './components/showcase/showcase.js';
+import { initPages, pageScrollFx } from './components/pages/pages.js';
+import { initPlanner } from './components/planner/planner.js';
 import { initExperience } from './components/scroll-experience/ScrollExperience.js';
 import { renderFallback } from './components/scroll-experience/fallback.js';
 import { hasWebGL } from './utils/webgl.js';
@@ -22,11 +25,30 @@ const loader = {
 };
 loader.set(0.04);
 
-initNavigation();
+// content first (so reveal/observers see it), then nav + router
 initProjects();
+initPages();
+initPlanner();
 initShowcase();
-initContact();
 initReveal();
+initNavigation();
+initLight();
+
+/* Home-page ScrollTriggers sleep while another page is shown. */
+let pageCleanup = null;
+function syncTriggers(view) {
+  const home = ScrollTrigger.getAll().filter((t) => !String(t.vars.id || '').startsWith('page-'));
+  if (view === 'home') home.forEach((t) => t.enable(false, false));
+  else home.forEach((t) => t.disable(false));
+  if (pageCleanup) { pageCleanup(); pageCleanup = null; }
+  requestAnimationFrame(() => {
+    ScrollTrigger.refresh();
+    pageCleanup = pageScrollFx(view, ScrollTrigger);
+    window.dispatchEvent(new CustomEvent('bw:refreshed', { detail: { view } }));
+  });
+}
+window.addEventListener('bw:route', (e) => syncTriggers(e.detail.view));
+initRouter();
 
 async function boot() {
   if (!hasWebGL()) {
@@ -41,9 +63,8 @@ async function boot() {
   }
   loader.done();
   initHero();
-  ScrollTrigger.refresh();
+  syncTriggers(currentRoute());
 }
 
-// safety net: never trap the visitor behind the loader
 setTimeout(() => loader.done(), 12000);
 requestAnimationFrame(() => setTimeout(boot, 60));

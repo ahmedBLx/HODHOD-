@@ -65,8 +65,15 @@ export async function initExperience({ loader }) {
       canvas.style.visibility = active ? 'visible' : 'hidden';
     },
   });
+  // returning to home: jump the scene straight to the current scroll state
+  window.addEventListener('bw:refreshed', (e) => {
+    if (e.detail.view !== 'home') return;
+    tl.progress(trigger.progress);
+    const tw = trigger.getTween && trigger.getTween();
+    if (tw) tw.progress(1);
+  });
   const tick = (time) => {
-    if (!active || document.hidden) return;
+    if (!active || document.hidden || document.body.dataset.route !== 'home') return;
     exp.render(time);
     annos.update(exp.camera, window.innerWidth, window.innerHeight);
   };

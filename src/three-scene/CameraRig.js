@@ -66,7 +66,7 @@ export function createCameraRig({ reducedMotion = false } = {}) {
 
     camera.fov = rig.fov * (narrow ? 1 + 0.32 * (1 - rig.fit) : 1);
     camera.aspect = aspect;
-    if (narrow) camera.setViewOffset(w, h, 0, h * (0.11 * rig.shift - 0.3 * rig.idle), w, h);
+    if (narrow) camera.setViewOffset(w, h, 0, h * (0.11 * rig.shift - 0.4 * rig.idle), w, h);
     else camera.setViewOffset(w, h, -w * 0.15 * rig.shift, 0, w, h);
     camera.updateProjectionMatrix();
   }

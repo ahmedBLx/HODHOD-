@@ -14,6 +14,21 @@ A landing page for **Beyond Walls Interior Design**. As the visitor scrolls, one
 
 Everything is scrubbed by scroll (GSAP ScrollTrigger) and fully reversible.
 
+## v3 — full website
+
+Pages (hash routes, all in one file): **Home** `#home`, **Services** `#services`, **Process** `#process`, **Projects** `#projects`, **About** `#about`, **Project planner** `#start`.
+
+- **Navbar:** an animated logo that draws itself; a pill-shaped menu with a glowing indicator that glides to the hovered or active page; a gold scroll-progress hairline; a glowing CTA; a full-screen menu on tablets and phones.
+- **Light system:** a warm glow that follows the cursor; cards (`.lit`) whose border and surface catch the light under the pointer; breathing ambient glows; sheen on the buttons. Respects reduced motion.
+- **Useful tools:**
+  - **Service finder** (Services): pick where the space is today to see the layers and services involved.
+  - **Process timeline** (Process): seven steps that light up as you scroll, each with what you receive and what we need from you.
+  - **Preparation checklist:** saved on the visitor's device.
+  - **FAQ** (About).
+  - **Project planner** (Start): six steps → a project brief you can copy or send. The draft is kept on the device.
+- **Content** lives in `src/content/site.js` (services, finder, process steps, checklist, FAQ, planner options).
+- Set `FORM_CONFIG.endpoint` to receive planner briefs. Until then the planner runs in demo mode.
+
 ## v2 additions
 
 - **Render quality:** a 4× MSAA HDR buffer, supersampling above native resolution on desktop, textures at up to 2048 px with maximum anisotropic filtering, a 4096 px soft shadow map, and a subtle bloom on the LEDs only. An adaptive-resolution loop steps the resolution down if frames get slow and back up when there's headroom.

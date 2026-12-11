@@ -2,64 +2,82 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Beyond Walls — Interior Design | The Art of Transformation</title>
-  <meta name="claude:search" content="Landing page for an interior design studio. Scrolling builds a 3D living room layer by layer, from brick walls and wiring through plaster, ceiling, travertine floors and furniture to a finished cinematic interior. Dark charcoal and bronze editorial style, with projects, services, philosophy and a contact inquiry form. Also: scroll-driven 3D architecture website, exploded axonometric room.">
+  <meta name="claude:search" content="Website for an interior design studio with pages for home, services, process, projects, about and a step-by-step project planner. The home page builds a 3D living room layer by layer as you scroll, with numbered callouts on every element. Dark charcoal and bronze editorial look with warm glowing light effects. Also: architecture studio website, scroll-driven 3D, project brief wizard.">
   <meta name="description" content="Beyond Walls Interior Design. We shape every layer of a space — from the first architectural plan to the final detail." />
   <meta name="theme-color" content="#14110f" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet" />
 </head>
-<body>
-  <!-- Fixed 3D stage (behind hero + transformation) -->
+<body data-route="home">
+  <!-- Fixed 3D stage (home: behind hero + transformation) -->
   <canvas id="scene-canvas" aria-hidden="true"></canvas>
   <div class="scene-vignette" aria-hidden="true"></div>
+  <!-- Light layer: cursor glow -->
+  <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
 
   <!-- Loader -->
   <div class="loader" id="loader" role="status" aria-live="polite">
     <div class="loader__inner">
-      <svg class="logo-mark loader__mark" viewBox="0 0 64 56" aria-hidden="true"><use href="#bw-mark"/></svg>
+      <svg class="logo-mark logo-mark--draw loader__mark" viewBox="0 0 64 56" aria-hidden="true"><use href="#bw-mark"/></svg>
       <p class="loader__brand">Beyond Walls</p>
       <div class="loader__bar"><span id="loader-fill"></span></div>
       <p class="loader__label">Preparing the space</p>
     </div>
   </div>
 
+  <!-- Brand mark: an open isometric room under a floating roof line -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="bw-mark" viewBox="0 0 64 56">
-      <g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">
-        <path d="M6 20 L32 7 L58 20 L58 40 L32 53 L6 40 Z" opacity=".35"/>
-        <path d="M6 20 L6 40 L32 53 L32 33 Z"/>
-        <path d="M32 33 L58 20 L58 40 L32 53"/>
-        <path d="M6 20 L32 7 L58 20"/>
-        <path d="M14 24 L14 36 M22 28 L22 42" opacity=".7"/>
-        <path d="M40 38 L40 30 L48 26 L48 34 Z"/>
+      <g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">
+        <path pathLength="1" d="M5 14 L32 1 L59 14" opacity=".55"/>
+        <path pathLength="1" d="M8 40 L32 52 L56 40 L32 28 Z"/>
+        <path pathLength="1" d="M8 40 V19 L32 7 V28"/>
+        <path pathLength="1" d="M32 7 L56 19 V40"/>
+        <path pathLength="1" d="M14 24 L24 19 V27 L14 32 Z" opacity=".8"/>
+        <path pathLength="1" d="M43 33 V23 L50 26.5 V36.5"/>
+        <path pathLength="1" d="M20 43 L32 37 L44 43" opacity=".45"/>
       </g>
     </symbol>
   </svg>
 
-  <!-- Navigation -->
+  <!-- ===================== NAVIGATION ===================== -->
   <header class="nav" id="nav">
-    <a class="nav__brand" href="#top" aria-label="Beyond Walls — home">
-      <svg class="logo-mark" viewBox="0 0 64 56" aria-hidden="true"><use href="#bw-mark"/></svg>
-      <span class="nav__word">Beyond Walls<small>Interior Design</small></span>
+    <a class="brand" href="#home" aria-label="Beyond Walls Interior Design — home">
+      <span class="brand__mark"><svg class="logo-mark logo-mark--draw" viewBox="0 0 64 56" aria-hidden="true"><use href="#bw-mark"/></svg></span>
+      <span class="brand__word">Beyond Walls<small><i></i>Interior Design<i></i></small></span>
     </a>
     <nav class="nav__links" id="nav-links" aria-label="Primary">
-      <a href="#transformation">Transformation</a>
-      <a href="#projects">Projects</a>
-      <a href="#services">Services</a>
-      <a href="#philosophy">Philosophy</a>
-      <a href="#about">About</a>
-      <a href="#contact" class="nav__cta-mobile">Start Your Project</a>
+      <a href="#home" data-route-link="home"><span>Home</span></a>
+      <a href="#services" data-route-link="services"><span>Services</span></a>
+      <a href="#process" data-route-link="process"><span>Process</span></a>
+      <a href="#projects" data-route-link="projects"><span>Projects</span></a>
+      <a href="#about" data-route-link="about"><span>About</span></a>
+      <i class="nav__indicator" id="nav-indicator" aria-hidden="true"></i>
     </nav>
-    <a class="btn btn--ghost nav__cta" href="#contact">Start Your Project <span class="arrow">↗</span></a>
-    <button class="nav__burger" id="nav-burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span></button>
+    <a class="btn btn--glow nav__cta" href="#start"><span>Start Your Project</span> <span class="arrow">↗</span></a>
+    <button class="nav__burger" id="nav-burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
+    <span class="nav__progress" id="nav-progress" aria-hidden="true"></span>
   </header>
 
-  <main id="top">
+  <!-- Mobile / full-screen menu -->
+  <div class="menu" id="menu" aria-hidden="true">
+    <nav class="menu__links" aria-label="Menu">
+      <a href="#home"><i>01</i>Home</a>
+      <a href="#services"><i>02</i>Services</a>
+      <a href="#process"><i>03</i>Process</a>
+      <a href="#projects"><i>04</i>Projects</a>
+      <a href="#about"><i>05</i>About</a>
+    </nav>
+    <a class="btn btn--solid menu__cta" href="#start">Start Your Project <span class="arrow">↗</span></a>
+    <p class="menu__tag">See beyond the ordinary.</p>
+  </div>
+
+  <!-- ===================== VIEW: HOME ===================== -->
+  <main class="view" id="home" data-view="home">
     <div id="stage-wrap">
-      <!-- 1. HERO -->
       <section class="hero" id="hero" aria-labelledby="hero-title">
         <div class="hero__content">
           <p class="eyebrow hero__eyebrow" data-hero>Beyond Walls <span class="dot"></span> Interior Design</p>
@@ -70,6 +88,7 @@
           <p class="hero__sub" data-hero>We shape every layer, from the first architectural plan to the final detail.</p>
           <div class="hero__actions" data-hero>
             <a class="btn btn--solid" href="#transformation">Explore the Transformation <span class="arrow">↓</span></a>
+            <a class="btn btn--ghost" href="#start">Plan your project</a>
           </div>
         </div>
         <div class="hero__meta" data-hero>
@@ -82,7 +101,6 @@
         </div>
       </section>
 
-      <!-- 2 + 3. TRANSFORMATION + FINAL REVEAL -->
       <section class="xp" id="transformation" aria-label="The Art of Transformation — scroll-driven 3D construction of a living room">
         <div class="xp__sticky">
           <div class="xp__ui" id="xp-ui">
@@ -99,34 +117,27 @@
               <ul class="xp__tags" id="xp-tags"></ul>
             </div>
           </div>
-
           <aside class="xp__detail" id="xp-detail" aria-label="Wall section detail">
             <p class="eyebrow">Wall section · illustrative</p>
             <ol id="xp-detail-list"></ol>
           </aside>
-
           <div class="xp__progress" aria-hidden="true"><span id="xp-progress-fill"></span></div>
-
           <div class="xp__final" id="xp-final">
             <p class="eyebrow">Beyond Walls</p>
             <h2>Your space.<br><em>Reimagined.</em></h2>
-            <a class="btn btn--solid" href="#contact">Start Your Project <span class="arrow">↗</span></a>
+            <a class="btn btn--solid" href="#start">Start Your Project <span class="arrow">↗</span></a>
           </div>
-
           <div class="xp__annos" id="xp-annos"></div>
-
           <div class="xp__fallback" id="xp-fallback" hidden></div>
         </div>
       </section>
     </div>
 
-    <!-- STATEMENT (scroll-driven type) -->
     <section class="statement" aria-label="We build spaces, layer by layer">
       <p class="statement__row" data-drift="-1">We build spaces <em>·</em> Layer by layer <em>·</em> We build spaces <em>·</em> Layer by layer <em>·</em></p>
       <p class="statement__row statement__row--alt" data-drift="1">From brick <em>to</em> the final detail <em>·</em> From brick <em>to</em> the final detail <em>·</em></p>
     </section>
 
-    <!-- LAYERS SHOWCASE (pinned horizontal) -->
     <section class="layers" id="layers" aria-labelledby="layers-title">
       <div class="layers__pin">
         <div class="layers__intro">
@@ -139,10 +150,22 @@
       </div>
     </section>
 
-    <!-- MATERIAL LIBRARY -->
+    <!-- process teaser -->
+    <section class="section teaser" aria-labelledby="teaser-title">
+      <div class="ambient ambient--a" aria-hidden="true"></div>
+      <div class="container">
+        <header class="section__head teaser__head" data-reveal>
+          <p class="eyebrow">How we work</p>
+          <h2 class="section__title" id="teaser-title">Seven clear steps, <em>from first call to handover.</em></h2>
+          <a class="btn btn--ghost" href="#process">See the full process <span class="arrow">→</span></a>
+        </header>
+        <ol class="steps-mini" id="steps-mini"></ol>
+      </div>
+    </section>
+
     <section class="section materials" id="materials" aria-labelledby="materials-title">
       <div class="container">
-        <header class="section__head materials__head" data-reveal>
+        <header class="section__head" data-reveal>
           <p class="eyebrow">Material library</p>
           <h2 class="section__title" id="materials-title">Honest materials, <em>chosen to age well.</em></h2>
         </header>
@@ -154,117 +177,234 @@
       </div>
     </section>
 
-    <!-- 4. SELECTED PROJECTS -->
-    <section class="section projects" id="projects" aria-labelledby="projects-title">
+    <section class="section projects" aria-labelledby="home-projects-title">
       <div class="container">
-        <header class="section__head" data-reveal>
-          <p class="eyebrow">Selected Projects</p>
-          <h2 class="section__title" id="projects-title">Concept <em>studies</em></h2>
-          <p class="section__lede">Our portfolio of completed projects is being prepared. Until then, these are concept studies rendered from the transformation model above — clearly not finished client work.</p>
+        <header class="section__head section__head--row" data-reveal>
+          <div>
+            <p class="eyebrow">Selected work</p>
+            <h2 class="section__title" id="home-projects-title">Concept <em>studies</em></h2>
+          </div>
+          <a class="btn btn--ghost" href="#projects">All projects <span class="arrow">→</span></a>
         </header>
-        <div class="projects__grid" id="projects-grid"></div>
+        <div class="projects__grid" data-projects="4"></div>
       </div>
     </section>
 
-    <!-- 5. SERVICES -->
-    <section class="section services" id="services" aria-labelledby="services-title">
-      <div class="container">
-        <header class="section__head" data-reveal>
-          <p class="eyebrow">Services</p>
-          <h2 class="section__title" id="services-title">Every layer, <em>one studio.</em></h2>
-        </header>
-        <ol class="services__list">
-          <li data-reveal><span class="services__n">01</span><h3>Interior Design</h3><p>Complete interiors from concept to final styling — one coherent vision across structure, light, material and furniture.</p></li>
-          <li data-reveal><span class="services__n">02</span><h3>Space Planning</h3><p>Layouts built around how you live: circulation, proportion, storage and the quiet logic that makes a room feel effortless.</p></li>
-          <li data-reveal><span class="services__n">03</span><h3>3D Visualization</h3><p>See your space before it exists. Photoreal views and walkthroughs so every decision is made with confidence.</p></li>
-          <li data-reveal><span class="services__n">04</span><h3>Material Selection</h3><p>Stone, timber, textiles and metals curated for character, durability and how they age together.</p></li>
-          <li data-reveal><span class="services__n">05</span><h3>Custom Furniture Design</h3><p>Bespoke pieces drawn for the room they belong to — joinery, media walls and statement furniture.</p></li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- 6. PHILOSOPHY -->
-    <section class="section philosophy" id="philosophy" aria-labelledby="philosophy-title">
+    <section class="section philosophy" aria-labelledby="philosophy-title">
+      <div class="ambient ambient--b" aria-hidden="true"></div>
       <div class="container philosophy__grid">
-        <h2 class="philosophy__title" id="philosophy-title" data-reveal>We see <em>beyond</em> the walls.</h2>
+        <h2 class="philosophy__title" id="philosophy-title">We see <em>beyond</em> the walls.</h2>
         <div class="philosophy__body">
           <p class="philosophy__lead" data-words>A room is never only its surfaces. It is the structure that holds it, the systems that power it, the light that shapes it and the life that fills it.</p>
           <div class="philosophy__pillars">
-            <article data-reveal><span>I</span><h3>Structure first</h3><p>Beautiful finishes only last on honest foundations. We think about what sits behind the wall before what goes on it.</p></article>
-            <article data-reveal><span>II</span><h3>Light as material</h3><p>We design light the way we choose stone — for warmth, texture and the atmosphere it creates at every hour.</p></article>
-            <article data-reveal><span>III</span><h3>Designed for living</h3><p>Every piece earns its place. Spaces should feel calm, considered and unmistakably yours.</p></article>
+            <article class="lit" data-reveal><span>I</span><h3>Structure first</h3><p>Beautiful finishes only last on honest foundations. We think about what sits behind the wall before what goes on it.</p></article>
+            <article class="lit" data-reveal><span>II</span><h3>Light as material</h3><p>We design light the way we choose stone — for warmth, texture and the atmosphere it creates at every hour.</p></article>
+            <article class="lit" data-reveal><span>III</span><h3>Designed for living</h3><p>Every piece earns its place. Spaces should feel calm, considered and unmistakably yours.</p></article>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 7. ABOUT -->
-    <section class="section about" id="about" aria-labelledby="about-title">
-      <div class="container about__grid">
-        <div data-reveal>
-          <p class="eyebrow">About Beyond Walls</p>
-          <h2 class="section__title" id="about-title">A studio that builds <em>layer by layer.</em></h2>
-        </div>
-        <div class="about__text" data-reveal>
-          <p>Beyond Walls is an interior design studio that takes a space from its raw shell to its final, lived-in detail. We coordinate structure, engineering, finishes, furniture and styling as one continuous design — so nothing is an afterthought.</p>
-          <ol class="about__process">
-            <li><span>01</span>Brief &amp; site study</li>
-            <li><span>02</span>Concept &amp; space plan</li>
-            <li><span>03</span>3D visualization &amp; materials</li>
-            <li><span>04</span>Technical coordination</li>
-            <li><span>05</span>Execution &amp; styling</li>
-          </ol>
-        </div>
-      </div>
-    </section>
-
-    <!-- 8. CONTACT -->
-    <section class="section contact" id="contact" aria-labelledby="contact-title">
-      <div class="container contact__grid">
-        <div class="contact__intro" data-reveal>
-          <p class="eyebrow">Start Your Project</p>
-          <h2 class="section__title" id="contact-title">Tell us about <em>your space.</em></h2>
-          <p>Share a few details and we’ll get back to you to discuss scope, timeline and the next step.</p>
-        </div>
-        <form class="form" id="inquiry-form" novalidate data-reveal>
-          <div class="form__row">
-            <div class="field"><label for="f-name">Full name</label><input id="f-name" name="name" type="text" autocomplete="name" required minlength="2" /><span class="field__err" aria-live="polite"></span></div>
-            <div class="field"><label for="f-phone">Phone / WhatsApp</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required /><span class="field__err" aria-live="polite"></span></div>
-          </div>
-          <div class="form__row">
-            <div class="field"><label for="f-type">Project type</label>
-              <select id="f-type" name="type" required>
-                <option value="">Select…</option>
-                <option>Apartment</option><option>Villa / House</option><option>Office</option><option>Retail / Hospitality</option><option>Other</option>
-              </select><span class="field__err" aria-live="polite"></span></div>
-            <div class="field"><label for="f-location">Location</label><input id="f-location" name="location" type="text" autocomplete="address-level2" required /><span class="field__err" aria-live="polite"></span></div>
-          </div>
-          <div class="field"><label for="f-size">Approximate space size (m²)</label><input id="f-size" name="size" type="number" min="5" max="100000" inputmode="numeric" required /><span class="field__err" aria-live="polite"></span></div>
-          <div class="field"><label for="f-desc">Project description</label><textarea id="f-desc" name="description" rows="4" required minlength="10"></textarea><span class="field__err" aria-live="polite"></span></div>
-          <button class="btn btn--solid form__submit" type="submit"><span class="form__label">Send Inquiry</span> <span class="arrow">↗</span></button>
-          <p class="form__status" id="form-status" role="status" aria-live="polite"></p>
-        </form>
+    <section class="cta-band" aria-labelledby="cta-title">
+      <div class="cta-band__glow" aria-hidden="true"></div>
+      <div class="container cta-band__inner" data-reveal>
+        <p class="eyebrow">Start your project</p>
+        <h2 id="cta-title">Tell us where your space <em>is today.</em><br>We’ll show you where it can go.</h2>
+        <p>Answer six short steps and get a clear project brief — scope, layers and next steps — in about two minutes.</p>
+        <a class="btn btn--glow btn--lg" href="#start"><span>Plan your project</span> <span class="arrow">↗</span></a>
       </div>
     </section>
   </main>
 
-  <!-- 9. FOOTER -->
+  <!-- ===================== VIEW: SERVICES ===================== -->
+  <main class="view page" id="services" data-view="services" hidden>
+    <header class="page-hero">
+      <div class="ambient ambient--a" aria-hidden="true"></div>
+      <div class="container">
+        <p class="eyebrow">Services</p>
+        <h1 class="page-hero__title">Everything a space needs, <em>under one roof.</em></h1>
+        <p class="page-hero__lede">From the raw shell to the last cushion — pick one service or let us carry the whole project, layer by layer.</p>
+      </div>
+    </header>
+
+    <section class="section section--tight finder" aria-labelledby="finder-title">
+      <div class="container finder__grid">
+        <div>
+          <p class="eyebrow">Service finder</p>
+          <h2 class="section__title" id="finder-title">Not sure <em>what you need?</em></h2>
+          <p class="section__lede">Choose where your space is today. We’ll show which layers and services usually apply.</p>
+        </div>
+        <div class="finder__tool lit" id="finder">
+          <div class="choice-row" role="radiogroup" aria-label="Your starting point" id="finder-options"></div>
+          <div class="finder__result" id="finder-result" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-label="Service details">
+      <div class="container services-full" id="services-full"></div>
+    </section>
+
+    <section class="cta-band cta-band--small">
+      <div class="cta-band__glow" aria-hidden="true"></div>
+      <div class="container cta-band__inner">
+        <h2>Ready to scope <em>your project?</em></h2>
+        <a class="btn btn--glow btn--lg" href="#start"><span>Plan your project</span> <span class="arrow">↗</span></a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== VIEW: PROCESS ===================== -->
+  <main class="view page" id="process" data-view="process" hidden>
+    <header class="page-hero">
+      <div class="ambient ambient--b" aria-hidden="true"></div>
+      <div class="container">
+        <p class="eyebrow">Process</p>
+        <h1 class="page-hero__title">Seven steps. <em>No surprises.</em></h1>
+        <p class="page-hero__lede">You always know what happens now, what you receive, and what we need from you to keep moving.</p>
+      </div>
+    </header>
+
+    <section class="section section--tight" aria-label="Project steps">
+      <div class="container timeline" id="timeline">
+        <div class="timeline__line" aria-hidden="true"><span id="timeline-fill"></span></div>
+        <ol class="timeline__list" id="timeline-list"></ol>
+      </div>
+    </section>
+
+    <section class="section checklist" aria-labelledby="check-title">
+      <div class="container checklist__grid">
+        <div>
+          <p class="eyebrow">Before we start</p>
+          <h2 class="section__title" id="check-title">Your preparation <em>checklist.</em></h2>
+          <p class="section__lede">Having these ready makes the first meeting twice as useful. Tick them off — your progress is saved on this device.</p>
+          <div class="checklist__meter" aria-hidden="true"><span id="check-meter"></span></div>
+          <p class="checklist__count" id="check-count">0 of 8 ready</p>
+        </div>
+        <ul class="checklist__list" id="checklist"></ul>
+      </div>
+    </section>
+
+    <section class="cta-band cta-band--small">
+      <div class="cta-band__glow" aria-hidden="true"></div>
+      <div class="container cta-band__inner">
+        <h2>Start with step one <em>today.</em></h2>
+        <a class="btn btn--glow btn--lg" href="#start"><span>Plan your project</span> <span class="arrow">↗</span></a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== VIEW: PROJECTS ===================== -->
+  <main class="view page" id="projects" data-view="projects" hidden>
+    <header class="page-hero">
+      <div class="ambient ambient--a" aria-hidden="true"></div>
+      <div class="container">
+        <p class="eyebrow">Projects</p>
+        <h1 class="page-hero__title">Concept <em>studies.</em></h1>
+        <p class="page-hero__lede">Our portfolio of completed projects is being prepared. These studies are rendered from our transformation model — clearly labelled, never presented as finished client work.</p>
+      </div>
+    </header>
+    <section class="section section--tight" aria-label="Concept studies">
+      <div class="container">
+        <div class="projects__grid projects__grid--full" data-projects="all"></div>
+      </div>
+    </section>
+    <section class="section section--tight" aria-labelledby="stages-title">
+      <div class="container">
+        <header class="section__head"><p class="eyebrow">Layer studies</p><h2 class="section__title" id="stages-title">One room, <em>seven stages.</em></h2></header>
+        <div class="stage-strip" id="stage-strip"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== VIEW: ABOUT ===================== -->
+  <main class="view page" id="about" data-view="about" hidden>
+    <header class="page-hero">
+      <div class="ambient ambient--b" aria-hidden="true"></div>
+      <div class="container">
+        <p class="eyebrow">About Beyond Walls</p>
+        <h1 class="page-hero__title">A studio that builds <em>layer by layer.</em></h1>
+        <p class="page-hero__lede">We take a space from its raw shell to its final, lived-in detail — coordinating structure, engineering, finishes, furniture and styling as one continuous design.</p>
+      </div>
+    </header>
+
+    <section class="section section--tight" aria-labelledby="values-title">
+      <div class="container">
+        <header class="section__head"><p class="eyebrow">What we believe</p><h2 class="section__title" id="values-title">Three principles <em>behind every room.</em></h2></header>
+        <div class="values">
+          <article class="lit"><span>I</span><h3>Structure first</h3><p>Finishes last only on honest foundations. We look behind the wall before we decide what goes on it.</p></article>
+          <article class="lit"><span>II</span><h3>Light as material</h3><p>Daylight, cove, downlights, a pendant and a lamp — layered so the room works at every hour.</p></article>
+          <article class="lit"><span>III</span><h3>Designed for living</h3><p>Every piece is scaled to the room and to how you move through it. Calm, considered and yours.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section faq" aria-labelledby="faq-title">
+      <div class="container faq__grid">
+        <div>
+          <p class="eyebrow">FAQ</p>
+          <h2 class="section__title" id="faq-title">Good questions <em>to ask first.</em></h2>
+          <p class="section__lede">Still unsure? The project planner turns your answers into a clear brief.</p>
+          <a class="btn btn--ghost" href="#start">Open the planner <span class="arrow">→</span></a>
+        </div>
+        <div class="faq__list" id="faq-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== VIEW: START (planner) ===================== -->
+  <main class="view page planner-page" id="start" data-view="start" hidden>
+    <div class="ambient ambient--a" aria-hidden="true"></div>
+    <div class="container planner">
+      <aside class="planner__side">
+        <p class="eyebrow">Project planner</p>
+        <h1 class="planner__title">Plan your <em>project.</em></h1>
+        <p class="planner__lede">Six short steps. At the end you’ll have a clear brief to send us — and to keep for yourself.</p>
+        <ol class="planner__steps" id="planner-steps"></ol>
+        <div class="planner__layers" aria-label="Layers in your project">
+          <p class="eyebrow">Your layers</p>
+          <ul id="planner-layers"></ul>
+        </div>
+      </aside>
+      <form class="planner__main lit" id="planner" novalidate>
+        <div class="planner__bar" aria-hidden="true"><span id="planner-bar"></span></div>
+        <div id="planner-body"></div>
+        <div class="planner__nav">
+          <button type="button" class="btn btn--ghost" id="planner-back">← Back</button>
+          <button type="button" class="btn btn--glow" id="planner-next"><span>Continue</span> <span class="arrow">→</span></button>
+        </div>
+        <p class="form__status" id="planner-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
   <footer class="footer">
+    <div class="footer__glow" aria-hidden="true"></div>
     <div class="container footer__grid">
       <div class="footer__brand">
-        <svg class="logo-mark" viewBox="0 0 64 56" aria-hidden="true"><use href="#bw-mark"/></svg>
-        <p class="footer__word">Beyond Walls<small>Interior Design</small></p>
+        <a class="brand" href="#home" aria-label="Beyond Walls — home">
+          <span class="brand__mark"><svg class="logo-mark" viewBox="0 0 64 56" aria-hidden="true"><use href="#bw-mark"/></svg></span>
+          <span class="brand__word">Beyond Walls<small><i></i>Interior Design<i></i></small></span>
+        </a>
         <p class="footer__tag">See beyond the ordinary.</p>
       </div>
       <nav class="footer__nav" aria-label="Footer">
-        <a href="#transformation">Transformation</a><a href="#projects">Projects</a><a href="#services">Services</a>
-        <a href="#philosophy">Philosophy</a><a href="#about">About</a><a href="#contact">Contact</a>
+        <p>Studio</p>
+        <a href="#home">Home</a><a href="#about">About</a><a href="#projects">Projects</a>
       </nav>
-      <a class="btn btn--ghost" href="#contact">Start Your Project <span class="arrow">↗</span></a>
+      <nav class="footer__nav" aria-label="Services">
+        <p>Work with us</p>
+        <a href="#services">Services</a><a href="#process">Process</a><a href="#start">Project planner</a>
+      </nav>
+      <div class="footer__cta">
+        <p>Have a space in mind?</p>
+        <a class="btn btn--glow" href="#start"><span>Start Your Project</span> <span class="arrow">↗</span></a>
+      </div>
     </div>
     <div class="container footer__base">
       <span>© <span id="year"></span> Beyond Walls Interior Design</span>
-      <span>3D room is an illustrative visualization, not construction drawings.</span>
+      <span>3D room and concept studies are illustrative visualizations.</span>
     </div>
   </footer>
 
