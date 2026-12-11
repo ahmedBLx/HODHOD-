@@ -14,6 +14,12 @@ A landing page for **Beyond Walls Interior Design**. As the visitor scrolls, one
 
 Everything is scrubbed by scroll (GSAP ScrollTrigger) and fully reversible.
 
+## v2 additions
+
+- **Render quality:** a 4× MSAA HDR buffer, supersampling above native resolution on desktop, textures at up to 2048 px with maximum anisotropic filtering, a 4096 px soft shadow map, and a subtle bloom on the LEDs only. An adaptive-resolution loop steps the resolution down if frames get slow and back up when there's headroom.
+- **Scroll annotations:** 33 numbered callouts (`src/content/annotations.js`). Each is anchored to its object in 3D (and follows it in the exploded view), connected by a leader line, and appears and disappears with the scroll. Phones show one at a time.
+- **New sections:** a scroll-drifting statement, a pinned horizontal "Seven layers" showcase (a swipe row on mobile) with a message for every layer, a material library built from the engine's own textures plus the palette, and a word-by-word reveal in Philosophy.
+
 ## Open it
 
 - **Quickest:** double-click `dist/index.html`. It is one self-contained file and works offline. The fonts load from Google Fonts when you're online.

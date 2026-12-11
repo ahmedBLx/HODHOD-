@@ -8,6 +8,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { STAGES } from '../../content/site.js';
 import { createOverlay } from './ExperienceOverlay.js';
+import { createAnnotations } from './Annotations.js';
 import { detectQuality } from '../../utils/quality.js';
 
 export async function initExperience({ loader }) {
@@ -38,7 +39,12 @@ export async function initExperience({ loader }) {
     window.scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' });
   };
   const overlay = createOverlay(section, STAGES, { onJump: jumpTo });
-  tl.eventCallback('onUpdate', () => overlay.update(tl.progress() * 100));
+  const annos = createAnnotations(exp.scene, document.getElementById('xp-annos'));
+  tl.eventCallback('onUpdate', () => {
+    const p = tl.progress() * 100;
+    overlay.update(p);
+    annos.setProgress(p);
+  });
 
   const trigger = ScrollTrigger.create({
     trigger: section,
@@ -59,7 +65,11 @@ export async function initExperience({ loader }) {
       canvas.style.visibility = active ? 'visible' : 'hidden';
     },
   });
-  const tick = (time) => { if (active && !document.hidden) exp.render(time); };
+  const tick = (time) => {
+    if (!active || document.hidden) return;
+    exp.render(time);
+    annos.update(exp.camera, window.innerWidth, window.innerHeight);
+  };
   gsap.ticker.add(tick);
   exp.render(0);
   canvas.classList.add('is-ready');
@@ -67,7 +77,7 @@ export async function initExperience({ loader }) {
   // capture/testing hook (?capture): drive the timeline without scrolling
   if (quality.capture) {
     window.__bw = {
-      setProgress(p) { trigger.disable(false); tl.progress(p / 100); overlay.update(p); exp.render(0); },
+      setProgress(p) { trigger.disable(false); tl.progress(p / 100); overlay.update(p); exp.render(0); annos.setProgress(p); annos.update(exp.camera, innerWidth, innerHeight); },
       scrollTo(p) { window.scrollTo(0, trigger.start + (trigger.end - trigger.start) * (p / 100)); },
       exp, tl, trigger,
     };

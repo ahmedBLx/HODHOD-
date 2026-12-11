@@ -21,7 +21,8 @@ export function buildLighting(ctx, { pendantPos }) {
     c.left = -7; c.right = 7; c.top = 7; c.bottom = -7; c.near = 1; c.far = 28;
     sun.shadow.bias = -0.0004;
     sun.shadow.normalBias = 0.025;
-    sun.shadow.radius = 4;
+    sun.shadow.radius = 3;
+    sun.shadow.blurSamples = 12;
   }
   g.add(sun, sun.target);
 

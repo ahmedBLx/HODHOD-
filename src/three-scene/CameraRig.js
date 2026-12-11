@@ -12,7 +12,7 @@ export const CAMERA_STATES = {
   hero:  { px: 10.6, py: 7.6, pz: 11.6, tx: 0, ty: 0.9, tz: -0.1, fov: 30, shift: 1, fit: 1, idle: 1 },
   axo:   { px: 9.8, py: 8.6, pz: 10.8, tx: -0.25, ty: 1.45, tz: -0.35, fov: 32, shift: 1, fit: 1, idle: 0 },
   mep:   { px: 9.0, py: 6.6, pz: 10.2, tx: -0.5, ty: 1.8, tz: -0.6, fov: 32, shift: 1, fit: 1, idle: 0 },
-  wall:  { px: 2.7, py: 2.2, pz: 0.2, tx: -1.3, ty: 1.2, tz: -2.15, fov: 46, shift: 0.75, fit: 0.4, idle: 0 },
+  wall:  { px: 3.3, py: 2.5, pz: 1.0, tx: -1.3, ty: 1.2, tz: -2.15, fov: 46, shift: 0.75, fit: 0.4, idle: 0 },
   ceil:  { px: 8.6, py: 0.7, pz: 9.2, tx: -0.4, ty: 2.7, tz: -0.6, fov: 34, shift: 1, fit: 1, idle: 0 },
   floor: { px: 9.2, py: 7.6, pz: 10.2, tx: -0.4, ty: 1.4, tz: -0.4, fov: 32, shift: 1, fit: 1, idle: 0 },
   furn:  { px: 8.4, py: 5.8, pz: 9.4, tx: -0.6, ty: 1.3, tz: -0.6, fov: 32, shift: 1, fit: 1, idle: 0 },

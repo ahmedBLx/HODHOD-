@@ -6,6 +6,10 @@
  */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { createTextures } from './textures.js';
 import { createMaterials } from './materials.js';
 import { EXPLODE } from './config.js';
@@ -23,17 +27,19 @@ import { createCameraRig } from './CameraRig.js';
 const named = (name) => { const g = new THREE.Group(); g.name = name; return g; };
 
 export async function createSceneCanvas({ canvas, quality, reducedMotion, onProgress = () => {} }) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !quality.low, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!quality.capture });
-  renderer.setPixelRatio(quality.dpr);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!quality.capture });
+  let dpr = quality.dpr;
+  renderer.setPixelRatio(dpr);
+  quality.aniso = Math.min(16, renderer.capabilities.getMaxAnisotropy());
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.localClippingEnabled = true;
   renderer.shadowMap.enabled = quality.shadows;
   renderer.shadowMap.type = THREE.PCFShadowMap;
-  renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
+  scene.background = backgroundTexture();
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
   scene.environment = envRT.texture;
@@ -79,6 +85,17 @@ export async function createSceneCanvas({ canvas, quality, reducedMotion, onProg
 
   const rig = createCameraRig({ reducedMotion });
 
+  /* ---- post: 4x MSAA HDR buffer → subtle bloom (LEDs only) → tone map/sRGB ---- */
+  const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: quality.msaa });
+  const composer = new EffectComposer(renderer, rt);
+  composer.addPass(new RenderPass(scene, camera));
+  let bloom = null;
+  if (quality.bloom) {
+    bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.16, 0.5, 1.6);
+    composer.addPass(bloom);
+  }
+  composer.addPass(new OutputPass());
+
   // shadow casting off for very thin/emissive things
   scene.traverse((o) => { if (o.isMesh && o.material && o.material.emissive && o.material.emissiveIntensity === 0 && o.material === M.led) o.castShadow = false; });
 
@@ -106,11 +123,36 @@ export async function createSceneCanvas({ canvas, quality, reducedMotion, onProg
   let width = 1, height = 1;
   function resize(w, h) {
     width = w; height = h;
+    renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
+    composer.setPixelRatio(dpr);
+    composer.setSize(w, h);
   }
+
+  // adaptive resolution: step down when frames are slow, back up when there's headroom
+  let acc = 0, frames = 0, last = 0, cooldown = 0;
+  function adapt(now) {
+    if (quality.capture) return;
+    if (last) {
+      const dt = now - last;
+      if (dt < 250) { acc += dt; frames++; }
+    }
+    last = now;
+    if (cooldown > 0) { cooldown--; return; }
+    if (frames >= 45) {
+      const avg = acc / frames;
+      acc = 0; frames = 0;
+      let next = dpr;
+      if (avg > 26 && dpr > quality.minDpr) next = Math.max(quality.minDpr, dpr - 0.25);
+      else if (avg < 13 && dpr < quality.maxDpr) next = Math.min(quality.maxDpr, dpr + 0.25);
+      if (next !== dpr) { dpr = next; resize(width, height); cooldown = 30; }
+    }
+  }
+
   function render(time = 0) {
+    adapt(performance.now());
     rig.apply(camera, width, height, time);
-    renderer.render(scene, camera);
+    composer.render();
   }
 
   function dispose() {
@@ -123,9 +165,34 @@ export async function createSceneCanvas({ canvas, quality, reducedMotion, onProg
       });
     });
     envRT.dispose();
+    rt.dispose();
+    composer.dispose();
     renderer.dispose();
   }
 
   onProgress(1);
-  return { renderer, scene, camera, rig, buildTimeline, resize, render, dispose };
+  return { renderer, scene, camera, rig, buildTimeline, resize, render, dispose, textures: T, getDpr: () => dpr };
+}
+
+/** Warm charcoal radial backdrop (screen-space), matches the page palette. */
+function backgroundTexture() {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 640;
+  const x = c.getContext('2d');
+  const g = x.createRadialGradient(600, 300, 20, 560, 320, 720);
+  g.addColorStop(0, '#2b231c');
+  g.addColorStop(0.55, '#1a1613');
+  g.addColorStop(1, '#100d0b');
+  x.fillStyle = g;
+  x.fillRect(0, 0, 1024, 640);
+  // fine grain to avoid banding
+  const img = x.getImageData(0, 0, 1024, 640);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const n = (Math.random() - 0.5) * 3;
+    img.data[i] += n; img.data[i + 1] += n; img.data[i + 2] += n;
+  }
+  x.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
 }

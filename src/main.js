@@ -6,6 +6,7 @@ import { initHero } from './components/hero/hero.js';
 import { initReveal } from './components/common/reveal.js';
 import { initProjects } from './components/projects/projects.js';
 import { initContact } from './components/contact/contact.js';
+import { initShowcase } from './components/showcase/showcase.js';
 import { initExperience } from './components/scroll-experience/ScrollExperience.js';
 import { renderFallback } from './components/scroll-experience/fallback.js';
 import { hasWebGL } from './utils/webgl.js';
@@ -23,6 +24,7 @@ loader.set(0.04);
 
 initNavigation();
 initProjects();
+initShowcase();
 initContact();
 initReveal();
 

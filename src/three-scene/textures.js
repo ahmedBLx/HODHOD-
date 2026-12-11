@@ -91,7 +91,8 @@ function toTexture(canvas, { srgb = false, repeat = [1, 1], aniso = 8 } = {}) {
   t.needsUpdate = true;
   return t;
 }
-function pack(res, strength, repeat, aniso) {
+function pack(res, strength, repeat, aniso, ref = 1024) {
+  strength *= res.w / ref; // keep relief constant regardless of resolution
   return {
     map: toTexture(res.canvas, { srgb: true, repeat, aniso }),
     normal: toTexture(normalCanvas(res, strength), { repeat, aniso }),
@@ -294,17 +295,17 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
  * loader can animate.
  */
 export async function createTextures(quality, onProgress = () => {}) {
-  const S = quality.texSize; // 1024 desktop, 768 mobile, 512 low
-  const aniso = quality.low ? 2 : 8;
+  const S = quality.texSize;
+  const aniso = quality.aniso || 8;
   const half = Math.max(256, S / 2);
   const steps = [
-    ['brick', () => pack(brick(S), 3.2, [1 / 0.9, 1 / 0.6], aniso)],
+    ['brick', () => pack(brick(quality.brickSize || S), 3.2, [1 / 0.9, 1 / 0.6], aniso)],
     ['concrete', () => pack(concrete(S), 2.2, [0.5, 0.5], aniso)],
-    ['travertine', () => pack(travertine(half), 1.6, [1, 1], aniso)],
-    ['oak', () => pack(oak(half), 1.3, [1, 1], aniso)],
-    ['linen', () => pack(linen(256), 2.0, [4, 4], aniso)],
-    ['boucle', () => pack(boucle(256), 3.0, [3, 3], aniso)],
-    ['plaster', () => pack(plaster(half), 1.0, [1 / 1.5, 1 / 1.5], aniso)],
+    ['travertine', () => pack(travertine(S), 1.6, [1, 1], aniso, 512)],
+    ['oak', () => pack(oak(half), 1.3, [1, 1], aniso, 512)],
+    ['linen', () => pack(linen(512), 2.0, [4, 4], aniso, 256)],
+    ['boucle', () => pack(boucle(512), 3.0, [3, 3], aniso, 256)],
+    ['plaster', () => pack(plaster(half), 1.0, [1 / 1.5, 1 / 1.5], aniso, 512)],
   ];
   const out = {};
   for (let i = 0; i < steps.length; i++) {
