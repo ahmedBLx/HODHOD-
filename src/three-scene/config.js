@@ -33,11 +33,8 @@ export const EXPLODE = { ceiling: 1.2, wall: 0.3 };
 export const STAGE_BOUNDS = [0, 12, 25, 40, 52, 67, 84, 100];
 
 /**
- * Vertical exploded stack (final composition, matches the hero visual):
- *   level 0  finished room on its plinth (floor, finished walls, furniture)
- *   level 1  raw brick shell + wall services, lifted by STACK.brick
- *   level 2  ceiling services & metal framework, lifted by STACK.ceilMep
- *   level 3  finished gypsum ceiling with cove light, lifted by STACK.ceilFinish
- * Offsets are added to each group's built (assembled) position.
+ * Assembled model: every layer is built in its real place on one room
+ * (no exploded levels). Offsets stay at 0; `top` is the height of the gold
+ * display frame around the room.
  */
-export const STACK = { brick: 3.6, ceilMep: 4.65, ceilFinish: 5.75, mepPreview: 0.55, top: 8.8 };
+export const STACK = { brick: 0, ceilMep: 0, ceilFinish: 0, mepPreview: 0, top: 3.2 };

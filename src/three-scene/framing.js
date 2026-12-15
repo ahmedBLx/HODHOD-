@@ -8,7 +8,7 @@
 import { ROOM, STACK } from './config.js';
 
 const AZ = 27 * Math.PI / 180;   // around Y, from the open front (+Z) toward +X
-const EL = 17 * Math.PI / 180;   // above the horizon
+const EL = 14 * Math.PI / 180;   // above the horizon: looks into the room past the ceiling cutaway
 
 /** state from target (x,y,z) + distance, at the fixed hero angle */
 function at(tx, ty, tz, d, fov = 28) {
@@ -21,12 +21,12 @@ function at(tx, ty, tz, d, fov = 28) {
 }
 
 export const CAMERA_STATES = {
-  stack: at(0, 4.15, -0.15, 27),     // hero + final: the whole exploded stack
-  base: at(-0.1, 1.35, -0.2, 12.8),  // structure: the shell on its plinth
-  mep: at(-0.1, 2.3, -0.2, 14.2),    // engineering: walls + services above
-  wall: at(-0.7, 1.45, -1.0, 9.4),   // wall preparation: closer, same angle
-  lift: at(0, 3.4, -0.2, 17.6),      // the shell lifts off the finished walls
-  room: at(-0.1, 3.6, -0.2, 18.6),   // materials & furniture, top still in view
+  stack: at(0, 1.25, -0.1, 19),      // hero + final: the whole assembled room
+  base: at(-0.1, 0.95, -0.2, 14.5),  // structure: the shell on its plinth
+  mep: at(-0.1, 1.2, -0.2, 15),      // engineering: services in the walls and ceiling
+  wall: at(-0.3, 1.1, -0.5, 16.2),   // wall preparation: a little closer, same angle
+  lift: at(0, 1.45, -0.3, 15.5),     // ceiling design
+  room: at(-0.1, 1.2, -0.2, 16.5),   // materials & furniture
 };
 
 /** Scroll scale (0..100 of the section). */
@@ -45,7 +45,7 @@ export const POSTER = { w: 1600, h: 1000 };
  * plain cover fit (re-measure it and add a line here to pixel-match it).
  */
 const HERO_IMAGES = [
-  { w: 1600, h: 1000, s: 1, ox: 0, oy: 0 },              // raw 3D render (alpha)
+  // e.g. { w: 1600, h: 1000, s: 1, ox: 0, oy: 0 } for a render taken from the hero camera at 1600×1000
 ];
 export const heroCalibration = (w, h) => HERO_IMAGES.find((c) => c.w === w && c.h === h) || null;
 
@@ -53,9 +53,9 @@ export const heroCalibration = (w, h) => HERO_IMAGES.find((c) => c.w === w && c.
 export function cameraFor(rig, w, h) {
   const aspect = w / h;
   const narrow = aspect < 1;
-  // portrait screens: the stack is tall, so pull back only for its width
-  const fitMax = aspect < 1.2 ? Math.min(2.2, Math.pow(1.2 / aspect, 0.72)) : 1;
-  // desktop: the stack sits between the left text and the right stage list
+  // portrait screens: the room is wide, so pull back until it fits across
+  const fitMax = aspect < 1.3 ? Math.min(3, Math.pow(1.3 / aspect, 0.85)) : 1;
+  // desktop: the room sits between the left text and the right stage list
   const side = narrow ? 1 : 1 + Math.max(0, (1500 - w) / 1500) * 0.45;
   const k = (1 + (fitMax - 1) * rig.fit) * (1 + (side - 1) * rig.fit);
   let ox = rig.px - rig.tx, oy = rig.py - rig.ty, oz = rig.pz - rig.tz;

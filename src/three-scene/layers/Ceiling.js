@@ -20,8 +20,9 @@ const BAND_Y0 = 2.65, BOARD_Y = 2.94;
 export function buildCeiling(ctx) {
   const { M, ceiling, quality } = ctx;
   // keeps points where x + z <= k*sqrt2 (back-left half). k animates to "open".
-  // stacked composition: no cutaway needed (plane parked far away)
-  const cut = new THREE.Plane(new THREE.Vector3(-1, 0, -1).normalize(), 99);
+  // assembled model: the ceiling is kept over the back-left part only
+  // (architectural cutaway, x + z <= -0.5) so the camera sees into the room
+  const cut = new THREE.Plane(new THREE.Vector3(-1, 0, -1).normalize(), -0.5 / Math.SQRT2);
   ctx.planes.ceilingCut = cut;
   const P = [cut];
   const conc = clipped(M.ceilConcrete, P);

@@ -85,7 +85,7 @@ export async function createSceneCanvas({ canvas, quality, reducedMotion, onProg
   const frame = buildStackFrame();
   scene.add(frame.group);
 
-  // final stacked pose: used to draw the blueprint, then reset for the build
+  // final pose (all layers in place) is used to draw the blueprint
   const levels = [
     [ctx.brick.back, STACK.brick], [ctx.brick.left, STACK.brick],
     [ceilingMep, STACK.ceilMep], [ceiling, STACK.ceilFinish],
@@ -99,8 +99,8 @@ export async function createSceneCanvas({ canvas, quality, reducedMotion, onProg
       ...ceiling.children.filter((c) => c.name.startsWith('Bulkhead'))],
   });
   levels.forEach(([g]) => { g.position.y = 0; });
-  ceiling.position.y = STACK.ceilFinish;   // the finished ceiling is always built at the top
-  ceilingMep.position.y = STACK.mepPreview; // services float just above the walls until the lift
+  // the closed ceiling must not darken the room it covers (cutaway lighting)
+  [ceiling, ceilingMep].forEach((g) => g.traverse((o) => { if (o.isMesh) o.castShadow = false; }));
 
   const rig = createCameraRig({ reducedMotion });
 
@@ -129,12 +129,6 @@ export async function createSceneCanvas({ canvas, quality, reducedMotion, onProg
     furniture.animate(tl);
     decoration.animate(tl);
     lighting.animate(tl);
-    // the stack forms: the raw shell (with its services) lifts off the
-    // finished walls, and the ceiling services rise to their own level
-    [ctx.brick.back, ctx.brick.left].forEach((g, i) => {
-      tl.fromTo(g.position, { y: 0 }, { y: STACK.brick, duration: 3.2, ease: 'power3.inOut' }, 37.0 + i * 0.15);
-    });
-    tl.fromTo(ceilingMep.position, { y: STACK.mepPreview }, { y: STACK.ceilMep, duration: 3.4, ease: 'power3.inOut' }, 36.9);
     frame.animate(tl);
     tl.fromTo(renderer, { toneMappingExposure: 1.0 }, { toneMappingExposure: 1.08, duration: 6 }, 90);
     tl.set({}, {}, 100); // pin total duration to 100
