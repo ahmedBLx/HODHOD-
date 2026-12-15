@@ -4,7 +4,7 @@
  *  - fit:   1 = architectural axonometric framing that auto-pulls back on
  *           narrow/portrait screens, 0 = fixed interior eye position.
  *  - shift: lateral frame offset so the room sits beside the editorial UI.
- *  - idle:  gentle ambient drift (hero only, disabled for reduced motion).
+ *  (no idle drift or pointer parallax — the scene renders only on change).
  */
 import * as THREE from 'three';
 
@@ -21,14 +21,8 @@ export const CAMERA_STATES = {
 
 export function createCameraRig({ reducedMotion = false } = {}) {
   const rig = { ...CAMERA_STATES.hero };
-  const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
   const _off = new THREE.Vector3(), _t = new THREE.Vector3();
 
-  function onPointer(e) {
-    pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-    pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
-  }
-  if (!reducedMotion && matchMedia('(pointer: fine)').matches) window.addEventListener('pointermove', onPointer, { passive: true });
 
   function animate(tl) {
     const S = CAMERA_STATES;
@@ -43,35 +37,31 @@ export function createCameraRig({ reducedMotion = false } = {}) {
     go(S.final, 89.2, 7.2, 'power2.inOut');
   }
 
-  function apply(camera, w, h, time) {
+  function apply(camera, w, h) {
     const aspect = w / h;
     const narrow = aspect < 1;
     const fitMax = aspect < 1.45 ? Math.min(2.5, Math.pow(1.45 / aspect, 0.92)) : 1;
-    const k = 1 + (fitMax - 1) * rig.fit;
-
+    // desktop: the room sits between the left text and the right stage list
+    const side = narrow ? 1 : 1.12 + Math.max(0, (1600 - w) / 1600) * 0.6;
+    const k = (1 + (fitMax - 1) * rig.fit) * (1 + (side - 1) * rig.fit);
     _t.set(rig.tx, rig.ty, rig.tz);
     _off.set(rig.px - rig.tx, rig.py - rig.ty, rig.pz - rig.tz).multiplyScalar(k);
-
-    let yaw = 0;
-    if (!reducedMotion) {
-      yaw += Math.sin(time * 0.13) * 0.09 * rig.idle;
-      pointer.sx += (pointer.x - pointer.sx) * 0.04;
-      pointer.sy += (pointer.y - pointer.sy) * 0.04;
-      yaw += pointer.sx * 0.035;
-    }
-    if (yaw) _off.applyAxisAngle(THREE.Object3D.DEFAULT_UP, yaw);
     camera.position.copy(_t).add(_off);
-    if (!reducedMotion) camera.position.y += -pointer.sy * 0.06;
     camera.lookAt(_t);
-
     camera.fov = rig.fov * (narrow ? 1 + 0.32 * (1 - rig.fit) : 1);
     camera.aspect = aspect;
-    if (narrow) camera.setViewOffset(w, h, 0, h * (0.11 * rig.shift - 0.04 * rig.idle), w, h);
-    else camera.setViewOffset(w, h, -w * 0.15 * rig.shift, 0, w, h);
+    // narrow screens: drop the room below the caption at the top
+    if (narrow) camera.setViewOffset(w, h, 0, -h * 0.13 * rig.fit, w, h);
+    // desktop: nudge the room right, into the space between caption and stage list
+    else {
+      // without the right-hand list (≤1180px) the free space is wider on the right
+      const dx = w <= 1180 ? 0.15 : 0.045;
+      camera.setViewOffset(w, h, -w * dx * rig.fit, h * 0.02, w, h);
+    }
     camera.updateProjectionMatrix();
   }
 
-  function dispose() { window.removeEventListener('pointermove', onPointer); }
+  function dispose() {}
 
   return { rig, animate, apply, dispose };
 }

@@ -1,3 +1,5 @@
+import { lockScroll } from '../../utils/scroll.js';
+
 /**
  * Navbar: glass state on scroll, gliding glow indicator under the active
  * route, gold scroll-progress hairline, full-screen menu on small screens.
@@ -7,7 +9,6 @@ export function initNavigation() {
   const burger = document.getElementById('nav-burger');
   const menu = document.getElementById('menu');
   const indicator = document.getElementById('nav-indicator');
-  const progress = document.getElementById('nav-progress');
   const links = [...document.querySelectorAll('[data-route-link]')];
 
   let ticking = false;
@@ -18,8 +19,6 @@ export function initNavigation() {
       ticking = false;
       const y = window.scrollY;
       nav.classList.toggle('is-scrolled', y > 30);
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      progress.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
     });
   };
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -41,7 +40,7 @@ export function initNavigation() {
       if (on) l.setAttribute('aria-current', 'page'); else l.removeAttribute('aria-current');
     });
     moveIndicator(active());
-    document.querySelectorAll('.menu__links a').forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === `#${view}`));
+      document.querySelectorAll('.menu__links a').forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === `#${view}`));
   };
   links.forEach((l) => {
     l.addEventListener('mouseenter', () => moveIndicator(l));
@@ -57,14 +56,14 @@ export function initNavigation() {
     menu.setAttribute('aria-hidden', 'false');
     burger.setAttribute('aria-expanded', 'true');
     burger.setAttribute('aria-label', 'Close menu');
-    document.body.style.overflow = 'hidden';
+    lockScroll(true);
   };
   function close() {
     nav.classList.remove('is-open'); menu.classList.remove('is-open');
     menu.setAttribute('aria-hidden', 'true');
     burger.setAttribute('aria-expanded', 'false');
     burger.setAttribute('aria-label', 'Open menu');
-    document.body.style.overflow = '';
+    lockScroll(false);
   }
   burger.addEventListener('click', () => (menu.classList.contains('is-open') ? close() : open()));
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });

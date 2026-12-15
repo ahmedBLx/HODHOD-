@@ -34,7 +34,7 @@ export function createMaterials(T) {
   M.basePlaster = std({ map: withRepeat(T.concrete.map, 0.7, 0.7), normalMap: withRepeat(T.concrete.normal, 0.7, 0.7), normalScale: N(0.6), color: '#c4beb3', roughness: 0.95 });
   M.skim = std({ map: T.plaster.map, normalMap: T.plaster.normal, normalScale: N(0.5), color: '#e2dacb', roughness: 0.92 });
   M.primer = std({ map: T.plaster.map, color: '#f1ede5', roughness: 0.85 });
-  M.paint = std({ map: T.plaster.map, normalMap: T.plaster.normal, normalScale: N(0.25), color: '#e7dccb', roughness: 0.82 });
+  M.paint = std({ map: T.plaster.map, normalMap: T.plaster.normal, normalScale: N(0.25), color: '#ddd1be', roughness: 0.84 });
 
   /* --- ceiling --- */
   M.steel = std({ color: '#a9adb1', metalness: 0.85, roughness: 0.38 });
@@ -45,7 +45,7 @@ export function createMaterials(T) {
 
   /* --- finishes --- */
   M.travertine = std({ map: T.travertine.map, normalMap: T.travertine.normal, normalScale: N(0.6), roughness: 0.42, color: '#ffffff' });
-  M.travertineFloor = std({ map: T.travertine.map, normalMap: T.travertine.normal, normalScale: N(0.5), roughness: 0.34, color: '#f4efe6' });
+  M.travertineFloor = std({ map: T.travertine.map, normalMap: T.travertine.normal, normalScale: N(0.5), roughness: 0.38, color: '#e4dbcd' });
   M.screed = std({ map: withRepeat(T.concrete.map, 1.2, 1.2), normalMap: withRepeat(T.concrete.normal, 1.2, 1.2), color: '#bdb6aa', roughness: 0.95 });
   M.adhesive = std({ color: '#cfcac0', roughness: 0.95 });
   M.oak = std({ map: T.oak.map, normalMap: T.oak.normal, normalScale: N(0.5), roughness: 0.6, color: '#f0e2cf' });

@@ -4,6 +4,7 @@
  */
 import { gsap } from 'gsap';
 import { PLANNER, FINDER, LAYER_NAMES, FORM_CONFIG } from '../../content/site.js';
+import { scrollToY } from '../../utils/scroll.js';
 
 const KEY = 'bw-planner-v1';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -210,7 +211,7 @@ export function initPlanner() {
   back.addEventListener('click', () => { if (s.step > 0) { s.step--; persist(); render(true); status.textContent = ''; } });
   next.addEventListener('click', async () => {
     if (!validate()) return;
-    if (s.step < STEPS.length - 1) { s.step++; persist(); render(true); window.scrollTo({ top: form.getBoundingClientRect().top + scrollY - 100, behavior: reduced ? 'auto' : 'smooth' }); return; }
+    if (s.step < STEPS.length - 1) { s.step++; persist(); render(true); scrollToY(form.getBoundingClientRect().top + scrollY - 100); return; }
     // submit
     next.disabled = true;
     next.querySelector('span').textContent = 'Sending…';

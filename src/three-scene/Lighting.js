@@ -11,7 +11,7 @@ export function buildLighting(ctx, { pendantPos }) {
   g.name = '01_ENVIRONMENT_Lights';
   scene.add(g);
 
-  const sun = new THREE.DirectionalLight('#fff0dc', 3.1);
+  const sun = new THREE.DirectionalLight('#ffebd2', 2.6);
   sun.position.set(-9, 6.2, 3.2);
   sun.target.position.set(0, 0, 0.6);
   if (quality.shadows) {
@@ -26,13 +26,13 @@ export function buildLighting(ctx, { pendantPos }) {
   }
   g.add(sun, sun.target);
 
-  const hemi = new THREE.HemisphereLight('#f4ece1', '#3b332b', 0.6);
+  const hemi = new THREE.HemisphereLight('#f2e4d2', '#261d16', 0.55);
   g.add(hemi);
-  const fill = new THREE.DirectionalLight('#ffe8cf', 0.55);
+  const fill = new THREE.DirectionalLight('#ffe2be', 0.5);
   fill.position.set(7, 9, 8);
   g.add(fill);
 
-  const warm = '#ffc98f';
+  const warm = '#ffc682';
   const points = [[-1.7, 2.5, -1.0], [1.1, 2.5, -0.8], [-1.7, 2.5, 1.2], [1.3, 2.5, 1.3]].map((p) => {
     const l = new THREE.PointLight(warm, 0, 0, 2);
     l.position.set(...p);

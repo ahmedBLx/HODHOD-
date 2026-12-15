@@ -12,7 +12,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { createTextures } from './textures.js';
 import { createMaterials } from './materials.js';
-import { EXPLODE } from './config.js';
+import { EXPLODE, ROOM } from './config.js';
 import { buildStructure } from './layers/Structure.js';
 import { buildElectrical } from './layers/Electrical.js';
 import { buildWallPreparation } from './layers/WallPreparation.js';
@@ -27,7 +27,7 @@ import { createCameraRig } from './CameraRig.js';
 const named = (name) => { const g = new THREE.Group(); g.name = name; return g; };
 
 export async function createSceneCanvas({ canvas, quality, reducedMotion, onProgress = () => {} }) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!quality.capture });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !!quality.alphaCapture, alpha: !!quality.alphaCapture, powerPreference: 'high-performance', preserveDrawingBuffer: !!quality.capture });
   let dpr = quality.dpr;
   renderer.setPixelRatio(dpr);
   quality.aniso = Math.min(16, renderer.capabilities.getMaxAnisotropy());
@@ -39,7 +39,8 @@ export async function createSceneCanvas({ canvas, quality, reducedMotion, onProg
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
   const scene = new THREE.Scene();
-  scene.background = backgroundTexture();
+  scene.background = quality.alphaCapture ? null : backgroundTexture();
+  if (quality.alphaCapture) renderer.setClearColor(0x000000, 0);
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
   scene.environment = envRT.texture;
@@ -70,12 +71,15 @@ export async function createSceneCanvas({ canvas, quality, reducedMotion, onProg
 
   const lighting = buildLighting(ctx, { pendantPos: ceilingLayer.pendantPos });
 
-  // soft ground shadow so the model sits on the page
-  const catcher = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.28 }));
+  // soft ground shadow + warm champagne-gold architectural plinth light ring
+  const catcher = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.34 }));
   catcher.rotation.x = -Math.PI / 2;
   catcher.position.y = -0.222;
   catcher.receiveShadow = true;
   scene.add(catcher);
+
+  const plinthHalo = buildPlinthHalo();
+  scene.add(plinthHalo);
 
   // blueprint must be captured while every object is in its final pose
   const blueprint = buildBlueprint(ctx, {
@@ -91,7 +95,7 @@ export async function createSceneCanvas({ canvas, quality, reducedMotion, onProg
   composer.addPass(new RenderPass(scene, camera));
   let bloom = null;
   if (quality.bloom) {
-    bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.16, 0.5, 1.6);
+    bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.2, 0.5, 1.7);
     composer.addPass(bloom);
   }
   composer.addPass(new OutputPass());
@@ -121,12 +125,25 @@ export async function createSceneCanvas({ canvas, quality, reducedMotion, onProg
   }
 
   let width = 1, height = 1;
+  // detail: 'motion' renders lighter while scrolling, 'still' sharpens the
+  // settled frame. Effective ratio = adaptive dpr × detail factor.
+  const DETAIL = { motion: quality.mobile ? 0.85 : 0.8, still: quality.low ? 1 : 1.2 };
+  let detail = 'still';
+  const effDpr = () => Math.min(2.25, Math.max(0.7, dpr * DETAIL[detail]));
   function resize(w, h) {
     width = w; height = h;
-    renderer.setPixelRatio(dpr);
+    const r = effDpr();
+    renderer.setPixelRatio(r);
     renderer.setSize(w, h, false);
-    composer.setPixelRatio(dpr);
+    composer.setPixelRatio(r);
     composer.setSize(w, h);
+  }
+  /** Switch render detail; returns true if the buffers changed. */
+  function setDetail(level) {
+    if (level === detail || quality.capture) return false;
+    detail = level;
+    resize(width, height);
+    return true;
   }
 
   // adaptive resolution: step down when frames are slow, back up when there's headroom
@@ -135,7 +152,7 @@ export async function createSceneCanvas({ canvas, quality, reducedMotion, onProg
     if (quality.capture) return;
     if (last) {
       const dt = now - last;
-      if (dt < 250) { acc += dt; frames++; }
+      if (dt < 120) { acc += dt; frames++; }
     }
     last = now;
     if (cooldown > 0) { cooldown--; return; }
@@ -153,7 +170,8 @@ export async function createSceneCanvas({ canvas, quality, reducedMotion, onProg
     adapt(performance.now());
     if (blueprint.lines.visible) blueprint.material.uniforms.uTime.value = time;
     rig.apply(camera, width, height, time);
-    composer.render();
+    if (quality.alphaCapture) renderer.render(scene, camera); // transparent stills
+    else composer.render();
   }
 
   function dispose() {
@@ -172,24 +190,73 @@ export async function createSceneCanvas({ canvas, quality, reducedMotion, onProg
   }
 
   onProgress(1);
-  return { renderer, scene, camera, rig, buildTimeline, resize, render, dispose, textures: T, getDpr: () => dpr };
+  return { renderer, scene, camera, rig, buildTimeline, resize, render, setDetail, dispose, textures: T, getDpr: () => dpr };
 }
 
-/** Warm charcoal radial backdrop (screen-space), matches the page palette. */
+/** Glowing champagne-gold perimeter line & subtle warm floor wash under the plinth. */
+function buildPlinthHalo() {
+  const g = new THREE.Group();
+  g.name = 'Plinth_GoldHalo';
+  const pad = 0.42;
+  const x0 = ROOM.x0 - pad, x1 = ROOM.x1 + pad;
+  const z0 = ROOM.z0 - pad, z1 = ROOM.z1 + pad;
+  const y = -0.214;
+  const pts = [
+    new THREE.Vector3(x0, y, z0), new THREE.Vector3(x1, y, z0),
+    new THREE.Vector3(x1, y, z1), new THREE.Vector3(x0, y, z1),
+  ];
+  const lineGeo = new THREE.BufferGeometry().setFromPoints(pts);
+  const lineMat = new THREE.LineBasicMaterial({ color: new THREE.Color(1.9, 1.48, 0.96), transparent: true, opacity: 0.72, toneMapped: false });
+  g.add(new THREE.LineLoop(lineGeo, lineMat));
+
+  // soft warm floor aura beneath the concrete slab
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const x = c.getContext('2d');
+  const gr = x.createRadialGradient(128, 128, 12, 128, 128, 126);
+  gr.addColorStop(0, 'rgba(224, 180, 118, 0.26)');
+  gr.addColorStop(0.55, 'rgba(184, 134, 72, 0.09)');
+  gr.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  x.fillStyle = gr;
+  x.fillRect(0, 0, 256, 256);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const disc = new THREE.Mesh(
+    new THREE.PlaneGeometry(10.5, 8.6),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }),
+  );
+  disc.rotation.x = -Math.PI / 2;
+  disc.position.y = -0.22;
+  g.add(disc);
+  return g;
+}
+
+/** Warm obsidian-espresso studio backdrop with subtle architectural pillars & golden aura. */
 function backgroundTexture() {
   const c = document.createElement('canvas');
   c.width = 1024; c.height = 640;
   const x = c.getContext('2d');
-  const g = x.createRadialGradient(600, 300, 20, 560, 320, 720);
-  g.addColorStop(0, '#2b231c');
-  g.addColorStop(0.55, '#1a1613');
-  g.addColorStop(1, '#100d0b');
+  const g = x.createRadialGradient(540, 310, 20, 520, 320, 680);
+  g.addColorStop(0, '#2a1f16');
+  g.addColorStop(0.45, '#15100c');
+  g.addColorStop(1, '#0b0806');
   x.fillStyle = g;
   x.fillRect(0, 0, 1024, 640);
-  // fine grain to avoid banding
+
+  // subtle moody architectural pillar bands in deep shadow
+  [[190, 62, 0.045], [750, 74, 0.04], [890, 54, 0.025]].forEach(([px, pw, a]) => {
+    const pg = x.createLinearGradient(px, 0, px + pw, 0);
+    pg.addColorStop(0, `rgba(224, 190, 134, ${a})`);
+    pg.addColorStop(0.25, 'rgba(20, 15, 11, 0.35)');
+    pg.addColorStop(1, 'rgba(8, 6, 4, 0.55)');
+    x.fillStyle = pg;
+    x.fillRect(px, 0, pw, 640);
+  });
+
+  // fine mineral grain to avoid gradient banding
   const img = x.getImageData(0, 0, 1024, 640);
   for (let i = 0; i < img.data.length; i += 4) {
-    const n = (Math.random() - 0.5) * 3;
+    const n = (Math.random() - 0.5) * 3.2;
     img.data[i] += n; img.data[i + 1] += n; img.data[i + 2] += n;
   }
   x.putImageData(img, 0, 0);

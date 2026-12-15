@@ -44,17 +44,6 @@ export const STAGES = [
   },
 ];
 
-/** Illustrative wall section shown during stage 03. */
-export const WALL_SECTION = [
-  { label: 'Brick masonry', swatch: '#9c4f34' },
-  { label: 'Embedded services', swatch: '#d9d1c2' },
-  { label: 'Mesh reinforcement', swatch: '#e9dcc0' },
-  { label: 'Base plaster', swatch: '#a8a39a' },
-  { label: 'Skim coat', swatch: '#e2dacb' },
-  { label: 'Primer', swatch: '#f1ede5' },
-  { label: 'Final paint', swatch: '#e7dccb' },
-];
-
 export const FORM_CONFIG = {
   /**
    * Set this to a real endpoint (Formspree, your own API, etc.) to receive
@@ -62,39 +51,6 @@ export const FORM_CONFIG = {
    */
   endpoint: '',
 };
-
-/** "Why it matters" message for each layer in the horizontal showcase. */
-export const LAYER_NOTES = [
-  'Straight walls, square corners and sound openings decide how well every finish above them will sit. We start by understanding the shell.',
-  'Power, data, lighting and air are planned around the final furniture layout — so nothing is surface-mounted, improvised or in the wrong place.',
-  'Mesh, base plaster, skim, primer, paint. Each coat has a job, and skipping one is what cracks or shadows a wall years later.',
-  'The ceiling hides the systems and sets the mood: indirect cove light, glare-free downlights and one sculptural pendant.',
-  'Stone, oak and bronze chosen as one family — for touch, for warmth, and for how they look together in daylight and at night.',
-  'Furniture is scaled to the room and to the way you move through it: conversation distance, clear paths, a place for everything.',
-  'Art, greenery, textiles and warm accent light — the final layer that turns a finished room into your home.',
-];
-
-/** Material library. `swatch` = rendered texture file in assets/renders. */
-export const MATERIALS = [
-  { swatch: 'tex-brick', name: 'Clay brick', note: 'Where every room begins — warm, irregular and honest.' },
-  { swatch: 'tex-concrete', name: 'Architectural concrete', note: 'The structure: slab, columns and beams.' },
-  { swatch: 'tex-plaster', name: 'Mineral plaster', note: 'Soft, matte walls that hold light beautifully.' },
-  { swatch: 'tex-travertine', name: 'Beige travertine', note: 'Floors and feature wall — calm, veined and timeless.' },
-  { swatch: 'tex-oak', name: 'Natural oak', note: 'Fluted panels, joinery and the door.' },
-  { swatch: 'tex-linen', name: 'Washed linen', note: 'Sofa, cushions and sheer curtains.' },
-  { swatch: 'tex-boucle', name: 'Wool bouclé', note: 'Texture you want to touch — chairs and rug.' },
-  { swatch: null, name: 'Brushed brass', note: 'Small accents: pendant, trims and hardware.' },
-];
-
-export const PALETTE = [
-  { name: 'Soft ivory', hex: '#ECE4D6' },
-  { name: 'Warm greige', hex: '#C9BBA6' },
-  { name: 'Travertine beige', hex: '#D8C8AD' },
-  { name: 'Smoked oak', hex: '#6E5440' },
-  { name: 'Cognac leather', hex: '#8A4A27' },
-  { name: 'Muted olive', hex: '#6F6F52' },
-  { name: 'Charcoal', hex: '#1B1714' },
-];
 
 /* ======================= v3: full website content ======================= */
 
@@ -194,3 +150,34 @@ export const PLANNER = {
     { key: 'soft', name: 'Soft contemporary', colors: ['#F1EDE5', '#CFC2AD', '#7A7A5C'] },
   ],
 };
+
+/* ======================= v6: home layout (reference design) ======================= */
+
+/** Right-hand stage list + bottom pipeline labels. */
+export const STAGE_LIST = [
+  { title: 'Structure', sub: 'Building the foundation', short: 'Structure' },
+  { title: 'Engineering', sub: 'Hidden systems', short: 'Engineering' },
+  { title: 'Wall Preparation', sub: 'Perfect surfaces', short: 'Wall Preparation' },
+  { title: 'Ceiling Design', sub: 'Light & elegance', short: 'Ceiling' },
+  { title: 'Materials', sub: 'Timeless finishes', short: 'Materials' },
+  { title: 'Furniture', sub: 'Designed for living', short: 'Furniture' },
+  { title: 'Final Touch', sub: 'The perfect details', short: 'Final Touch' },
+];
+
+export const PHILOSOPHY = [
+  { icon: 'bulb', title: 'Innovative Designs' },
+  { icon: 'diamond', title: 'Premium Quality' },
+  { icon: 'clock', title: 'On-Time Delivery' },
+  { icon: 'hands', title: 'Client-Centric Approach' },
+];
+
+/** Social links — add your real profile URLs. Empty links are hidden. */
+export const SOCIAL = {
+  instagram: '',
+  behance: '',
+  pinterest: '',
+  linkedin: '',
+};
+
+/** Newsletter: set an endpoint (Mailchimp/Formspree/your API) to collect emails. */
+export const NEWSLETTER = { endpoint: '' };

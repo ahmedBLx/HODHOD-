@@ -1,3 +1,4 @@
+import { scrollToY } from './utils/scroll.js';
 /**
  * Tiny hash router. Views are <main data-view="name">. A hash that names a
  * view switches to it; a hash that names an element inside a view switches
@@ -20,13 +21,12 @@ function resolve(hash) {
 
 export function go(hash, { push = true } = {}) {
   const { view, target } = resolve(hash);
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (view !== current) {
     const prev = current;
     current = view;
     document.querySelectorAll('[data-view]').forEach((v) => { v.hidden = v.dataset.view !== view; });
     document.body.dataset.route = view;
-    window.scrollTo(0, 0);
+    scrollToY(0, { instant: true });
     window.dispatchEvent(new CustomEvent('bw:route', { detail: { view, prev } }));
     const main = document.querySelector(`[data-view="${view}"]`);
     if (prev && main) { main.setAttribute('tabindex', '-1'); main.focus({ preventScroll: true }); }
@@ -38,10 +38,10 @@ export function go(hash, { push = true } = {}) {
   if (target) {
     requestAnimationFrame(() => requestAnimationFrame(() => {
       const top = target.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
+      scrollToY(top);
     }));
   } else if (push) {
-    window.scrollTo(0, 0);
+    scrollToY(0, { instant: true });
   }
 }
 

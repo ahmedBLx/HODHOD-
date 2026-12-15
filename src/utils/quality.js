@@ -1,8 +1,7 @@
 /**
- * Device capability profile → render quality settings.
- * Desktop renders above native resolution (supersampling) through a 4x MSAA
- * buffer so thin edges stay crisp when the camera pulls back; an adaptive
- * resolution loop in SceneCanvas steps down only if frames get slow.
+ * Device profile → render settings. Tuned to stay light: the scene renders
+ * only when something changes (see ScrollExperience), resolution is capped,
+ * and an adaptive loop steps it down further if frames get slow.
  */
 export function detectQuality() {
   const params = new URLSearchParams(location.search);
@@ -12,21 +11,20 @@ export function detectQuality() {
   let low = mobile && (cores <= 4 || mem <= 3);
   if (params.get('quality') === 'low') low = true;
   const native = window.devicePixelRatio || 1;
-  // supersample low-DPI desktop screens; retina screens are already dense
-  const maxDpr = low ? 1.25 : mobile ? Math.min(native, 2) : native >= 2 ? 2 : 1.75;
-  const minDpr = low ? 0.85 : 1;
+  const maxDpr = low ? 1 : mobile ? Math.min(native, 1.75) : Math.min(Math.max(native, 1.25), 1.75);
   return {
     mobile,
     low,
     capture: params.has('capture'),
+    alphaCapture: params.has('alpha'),
     texSize: low ? 512 : 1024,
-    brickSize: low ? 1024 : 2048,
+    brickSize: low ? 512 : 1024,
     shadows: !low,
-    shadowSize: low ? 1024 : mobile ? 2048 : 4096,
+    shadowSize: low ? 1024 : 2048,
     msaa: low ? 2 : 4,
-    bloom: !low,
+    bloom: !low && !mobile,
     dpr: maxDpr,
     maxDpr,
-    minDpr,
+    minDpr: low ? 0.75 : 1,
   };
 }

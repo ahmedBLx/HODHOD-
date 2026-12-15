@@ -13,8 +13,9 @@ export function renderFallback() {
   host.dataset.ready = '1';
   host.hidden = false;
   host.classList.add('container');
-  const head = `<header class="fb-head section__head"><p class="eyebrow">The Art of Transformation</p>
-    <h2 class="section__title">We build spaces. <em>Layer by layer.</em></h2></header>`;
+  const head = '';
+  const btn = document.getElementById('journey-btn');
+  if (btn) btn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); host.scrollIntoView({ behavior: 'smooth' }); }, true);
   const items = STAGES.map((s, i) => {
     const src = renders[`stage-${i + 1}`];
     const media = src
@@ -22,8 +23,8 @@ export function renderFallback() {
       : '';
     return `<article class="fb-stage" data-reveal>
       <div class="fb-stage__media">${media}</div>
-      <div><p class="xp__num">${s.num} / 07</p><h3>${s.title}</h3>
-      <p class="xp__headline">${s.headline}</p><p class="xp__desc">${s.desc}</p></div>
+      <div><p class="fb-num">${s.num} / 07</p><h3>${s.title}</h3>
+      <p class="fb-line">${s.headline}</p><p class="fb-desc">${s.desc}</p></div>
     </article>`;
   }).join('');
   host.innerHTML = head + items;

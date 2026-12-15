@@ -1,120 +1,91 @@
 /**
- * Editorial overlay for the transformation: stage counter, rail (progress
- * indicator), layer information, wall-section detail and the final CTA.
- * Updated from the GSAP timeline's onUpdate — only touches the DOM when a
- * value actually changes.
+ * Home transformation UI (matches the reference identity):
+ *  - left: hero intro → swaps to a stage caption once the build starts
+ *  - centre: cinematic full-bleed exploded hero render that hands over to the live 3D
+ *  - right: vertical list of the 7 stages with progressive golden spine
+ *  - bottom: horizontal pipeline with labels and a luminous filling line
+ * Built once; update(pct) touches only what changed.
  */
-import { gsap } from 'gsap';
-import { WALL_SECTION } from '../../content/site.js';
+import { STAGES, STAGE_LIST } from '../../content/site.js';
+import { renders } from '../../utils/renders.js';
 
-export function createOverlay(section, stages, { onJump } = {}) {
+const HANDOFF = 3.2; // % of scroll where the hero hands over to the live build
+
+export function createOverlay() {
+  const section = document.getElementById('transformation');
   const $ = (id) => document.getElementById(id);
-  const rail = $('xp-rail');
-  const stageEl = $('xp-stage');
-  const els = { num: $('xp-num'), title: $('xp-title'), headline: $('xp-headline'), desc: $('xp-desc'), tags: $('xp-tags'), current: $('xp-current') };
-  const pipe = $('pipeline');
-  const detailList = $('xp-detail-list');
+  const list = $('xp-list'), pipe = $('xp-pipe'), art = $('xp-art');
+  const img = $('hero-stack');
+  if (img) img.src = renders['hero-masterpiece'] || '';
+  let jump = null;
 
-  // rail
-  const fill = document.createElement('span');
-  fill.className = 'xp__rail-fill';
-  rail.appendChild(fill);
-  const buttons = stages.map((s, i) => {
-    const li = document.createElement('li');
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.innerHTML = `${s.num}<span>${s.title}</span>`;
-    b.setAttribute('aria-label', `Go to stage ${s.num}: ${s.title}`);
-    b.addEventListener('click', () => onJump && onJump(i));
-    li.appendChild(b);
-    rail.appendChild(li);
-    return b;
-  });
+  list.innerHTML = `<span class="xp__list-track" aria-hidden="true"><i id="list-fill"></i></span>` +
+    STAGE_LIST.map((s, i) => `
+      <li><button type="button" class="stage" data-i="${i}" aria-label="Stage ${i + 1}: ${s.title}">
+        <span class="stage__n"><svg class="stage__ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22.5" pathLength="100"/></svg><i>${String(i + 1).padStart(2, '0')}</i></span>
+        <span class="stage__t"><b>${s.title}</b><small>${s.sub}</small></span>
+      </button></li>`).join('');
+  pipe.innerHTML = `<div class="pipe__track"><span class="pipe__fill" id="pipe-fill"></span></div>
+    <ol>${STAGE_LIST.map((s, i) => `<li><button type="button" class="pipe__pt" data-i="${i}" aria-label="Go to ${s.title}"><i></i><span>${s.short}</span></button></li>`).join('')}</ol>`;
+  const items = [...list.querySelectorAll('.stage')];
+  const pts = [...pipe.querySelectorAll('.pipe__pt')];
+  const fill = $('pipe-fill');
+  const listFill = $('list-fill');
+  [list, pipe].forEach((el) => el.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-i]');
+    if (b && jump) jump(Number(b.dataset.i));
+  }));
 
-  // bottom pipeline: node + name (revealed when reached) + connector filling with progress
-  pipe.innerHTML = `<span class="pipeline__glow" aria-hidden="true"></span>` + stages.map((s, i) => `
-    <div class="pipe" data-i="${i}">
-      <button type="button" class="pipe__node" aria-label="Stage ${s.num}: ${s.title}"><b>${s.num}</b></button>
-      <span class="pipe__name">${s.title}</span>
-      ${i < stages.length - 1 ? '<span class="pipe__link"><i></i></span>' : ''}
-    </div>`).join('');
-  const pipes = [...pipe.querySelectorAll('.pipe')];
-  const links = pipes.map((p) => p.querySelector('.pipe__link i'));
-  pipes.forEach((p, i) => p.querySelector('.pipe__node').addEventListener('click', () => onJump && onJump(i)));
-
-  // wall section detail
-  const detailItems = WALL_SECTION.map((w, i) => {
-    const li = document.createElement('li');
-    li.innerHTML = `<b>${i + 1}</b><i style="background:${w.swatch}"></i>${w.label}`;
-    detailList.appendChild(li);
-    return li;
-  });
-
-  const fillText = (s) => {
-    els.num.textContent = s.num;
-    els.title.textContent = s.title;
-    els.headline.textContent = s.headline;
-    els.desc.textContent = s.desc;
-    els.tags.innerHTML = s.tags.map((t) => `<li>${t}</li>`).join('');
-    els.current.textContent = s.num;
-  };
-  fillText(stages[0]);
-
-  let current = 0, detailIdx = -1, final = false, showDetail = false, lastP = -1;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cap = { num: $('cap-num'), mark: $('cap-mark'), title: $('cap-title'), head: $('cap-head'), desc: $('cap-desc') };
+  const rings = items.map((b) => b.querySelector('.stage__ring circle'));
+  let current = -1, started = null, final = null, lastP = -1;
 
   function setStage(i) {
     current = i;
-    pipes.forEach((p, k) => {
-      p.classList.toggle('is-active', k === i);
-      p.classList.toggle('is-done', k < i);
-      const n = p.querySelector('.pipe__node');
-      if (k === i) n.setAttribute('aria-current', 'step'); else n.removeAttribute('aria-current');
-    });
-    buttons.forEach((b, k) => {
-      b.classList.toggle('is-active', k === i);
-      b.classList.toggle('is-done', k < i);
-      if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
-    });
-    if (reduced) { fillText(stages[i]); return; }
-    // swap text immediately (never left stale on fast jumps), then fade it in
-    gsap.killTweensOf(stageEl);
-    fillText(stages[i]);
-    gsap.fromTo(stageEl, { autoAlpha: 0.15, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: 'power3.out' });
+    items.forEach((b, k) => { b.classList.toggle('is-active', k === i); b.classList.toggle('is-done', k < i); });
+    pts.forEach((b, k) => { b.classList.toggle('is-active', k === i); b.classList.toggle('is-done', k < i); });
+    items.forEach((b, k) => (k === i ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
+    cap.num.textContent = String(i + 1).padStart(2, '0');
+    if (cap.mark) cap.mark.textContent = String(i + 1).padStart(2, '0');
+    rings.forEach((c, k) => { if (c) c.style.strokeDashoffset = k < i ? '0' : '100'; });
+    cap.title.textContent = STAGE_LIST[i].title;
+    cap.head.textContent = STAGES[i].headline;
+    cap.desc.textContent = STAGES[i].desc;
+    section.querySelector('.xp__caption').classList.remove('swap');
+    void section.offsetWidth; // restart the caption fade
+    section.querySelector('.xp__caption').classList.add('swap');
   }
-  buttons[0].classList.add('is-active');
-  pipes[0].classList.add('is-active');
-
-  const vertical = () => !matchMedia('(max-width: 820px)').matches;
 
   function update(pct) {
-    if (Math.abs(pct - lastP) < 0.01) return;
+    if (Math.abs(pct - lastP) < 0.005) return;
     lastP = pct;
-    let i = stages.findIndex((s) => pct < s.end);
-    if (i < 0) i = stages.length - 1;
+    let i = STAGES.findIndex((s) => pct < s.end);
+    if (i < 0) i = STAGES.length - 1;
     if (i !== current) setStage(i);
 
-    links.forEach((l, k) => {
-      if (!l) return;
-      const st = stages[k];
-      const local = Math.max(0, Math.min(1, (pct - st.start) / (st.end - st.start)));
-      l.style.transform = `scaleX(${local.toFixed(4)})`;
-    });
-    const railF = Math.min(1, pct / stages[stages.length - 1].start);
-    fill.style.transform = vertical() ? `scaleY(${railF})` : `scaleX(${railF})`;
+    // pipeline & vertical spine fill
+    const st = STAGES[i];
+    const local = Math.max(0, Math.min(1, (pct - st.start) / (st.end - st.start)));
+    const f = i >= 6 ? 1 : (i + local) / 6;
+    fill.style.transform = `scaleX(${f.toFixed(4)})`;
+    if (listFill) listFill.style.transform = `scaleY(${f.toFixed(4)})`;
+    // progress ring on the active stage = how far through this layer you are
+    if (rings[i]) rings[i].style.strokeDashoffset = (100 - local * 100).toFixed(2);
 
-    const sd = pct > 25.6 && pct < 39.2;
-    if (sd !== showDetail) { showDetail = sd; section.classList.toggle('show-detail', sd); }
-    if (sd) {
-      let d = pct < 26.4 ? 0 : pct < 27.4 ? 1 : Math.min(6, 2 + Math.floor((pct - 27.4) / 1.25));
-      if (d !== detailIdx) {
-        detailIdx = d;
-        detailItems.forEach((li, k) => { li.classList.toggle('is-on', k <= d); li.classList.toggle('is-current', k === d); });
-      }
-    }
+    // hero → live build handoff
+    const h = Math.max(0, Math.min(1, pct / HANDOFF));
+    art.style.opacity = (1 - h).toFixed(3);
+    art.style.transform = `scale(${(1 + h * 0.045).toFixed(4)})`;
+    art.style.visibility = h >= 1 ? 'hidden' : 'visible';
+    // the live 3D fades in smoothly as the hero masterpiece dissolves
+    document.documentElement.style.setProperty('--scene-o', Math.min(1, h * 1.25).toFixed(3));
+    const s = pct > HANDOFF * 0.55;
+    if (s !== started) { started = s; section.classList.toggle('is-started', s); }
     const fn = pct > 95.2;
     if (fn !== final) { final = fn; section.classList.toggle('is-final', fn); }
   }
 
-  return { update };
+  setStage(0);
+  update(0);
+  return { update, onJump: (fn) => { jump = fn; } };
 }
