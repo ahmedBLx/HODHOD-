@@ -53,6 +53,13 @@ src/
 - Images go in `assets/renders` as `.webp` (about 1100–1400 px wide). Keep the originals in `_sources/`, outside `src`.
 - Every scroll movement goes through `utils/scroll.js`.
 
+## The model & the story
+
+- **Final composition:** a vertical exploded stack, as in the hero visual. From the bottom up: the finished room on a glowing plinth, the raw brick shell with its wall services, the ceiling services and metal framework, and the finished ceiling with its cove light, all inside a thin gold frame. The levels are set in `three-scene/config.js` (`STACK`).
+- **One angle:** every camera state shares the same azimuth and elevation (`CameraRig.js`, `AZ`/`EL`). Scrolling only changes the distance and target height, so the view never switches perspective.
+- **First scroll:** the hero is the live 3D model, already finished. Over the first 4% of the scroll (`REWIND`) the whole build plays backwards into the gold blueprint. The rest of the scroll rebuilds it layer by layer into the same stack. The raw shell lifts off the finished walls at the end of Wall Preparation.
+- **Poster:** `assets/renders/hero-stack.webp` is a still of that exact first view. It shows only while the 3D loads.
+
 ## Scroll experience: how it stays smooth and light
 
 - **Smooth scroll:** Lenis (inertia scrolling on desktop) drives GSAP's ticker, so the 3D scrub stays in sync. Phones keep native touch scrolling, and reduced-motion users get plain scrolling.

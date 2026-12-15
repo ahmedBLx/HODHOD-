@@ -2,29 +2,45 @@
  * Device profile → render settings. Tuned to stay light: the scene renders
  * only when something changes (see ScrollExperience), resolution is capped,
  * and an adaptive loop steps it down further if frames get slow.
+ *
+ * Phones: they start sharp (close to their native pixel density) because the
+ * model is small on a phone screen and every pixel counts. Weak devices are
+ * caught by the adaptive loop, not guessed from the CPU core count — iOS
+ * reports a reduced core count, which used to drop every iPhone to 1×.
  */
 export function detectQuality() {
   const params = new URLSearchParams(location.search);
-  const mobile = matchMedia('(max-width: 820px)').matches || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+  const ua = navigator.userAgent;
+  const mobile = matchMedia('(max-width: 820px)').matches || /Mobi|Android|iPhone|iPad/i.test(ua);
+  const ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const cores = navigator.hardwareConcurrency || 4;
-  const mem = navigator.deviceMemory || 4;
-  let low = mobile && (cores <= 4 || mem <= 3);
+  const mem = navigator.deviceMemory; // undefined on Safari/Firefox
+  let low = (mem !== undefined && mem <= 2) || (!ios && mobile && cores <= 2);
   if (params.get('quality') === 'low') low = true;
+  if (params.get('quality') === 'high') low = false;
   const native = window.devicePixelRatio || 1;
-  const maxDpr = low ? 1 : mobile ? Math.min(native, 1.75) : Math.min(Math.max(native, 1.25), 1.75);
+
+  let dpr, maxDpr, minDpr;
+  if (low) { dpr = maxDpr = Math.min(native, 1.5); minDpr = 1; }
+  else if (mobile) { maxDpr = Math.min(native, 2.5); dpr = Math.min(maxDpr, 2.25); minDpr = Math.min(native, 1.25); }
+  else { maxDpr = Math.min(Math.max(native, 1.5), 2); dpr = maxDpr; minDpr = 1; }
+
   return {
     mobile,
     low,
     capture: params.has('capture'),
     alphaCapture: params.has('alpha'),
-    texSize: low ? 512 : 1024,
-    brickSize: low ? 512 : 1024,
+    // desktop: 2K surface textures and a 4K sun shadow; phones keep 1K (memory)
+    texSize: low ? 512 : mobile ? 1024 : 2048,
+    brickSize: low ? 512 : mobile ? 1024 : 2048,
     shadows: !low,
-    shadowSize: low ? 1024 : 2048,
+    shadowSize: low ? 1024 : mobile ? 2048 : 4096,
     msaa: low ? 2 : 4,
     bloom: !low && !mobile,
-    dpr: maxDpr,
+    dpr,
     maxDpr,
-    minDpr: low ? 0.75 : 1,
+    minDpr,
+    // ceiling for dpr × detail factor; phones get more headroom for the settled frame
+    dprCap: mobile ? 2.75 : 2.5,
   };
 }

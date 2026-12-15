@@ -42,6 +42,7 @@ export function createMaterials(T) {
   M.led = new THREE.MeshStandardMaterial({ color: '#2a2622', emissive: '#ffcc8f', emissiveIntensity: 0 });
   M.downlight = new THREE.MeshStandardMaterial({ color: '#2a2622', emissive: '#ffe2bd', emissiveIntensity: 0 });
   M.slot = std({ color: '#1c1a18', roughness: 0.7 });
+  M.plenum = std({ color: '#26201b', roughness: 0.85, metalness: 0.1 });
 
   /* --- finishes --- */
   M.travertine = std({ map: T.travertine.map, normalMap: T.travertine.normal, normalScale: N(0.6), roughness: 0.42, color: '#ffffff' });

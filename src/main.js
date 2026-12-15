@@ -21,8 +21,18 @@ initSmoothScroll();
 // The page is usable immediately; the 3D loads behind a thin progress bar.
 const bootBar = document.getElementById('boot-bar');
 const bootFill = document.getElementById('boot-fill');
-const progress = (p) => { bootFill.style.transform = `scaleX(${Math.max(0.05, p)})`; };
-const bootDone = () => bootBar.classList.add('is-done');
+const loaderPct = document.getElementById('xp-loader-pct');
+const root = document.documentElement;
+let shown = 0;
+const progress = (p) => {
+  const v = Math.max(0.05, Math.min(1, p));
+  if (v < shown) return; // never step backwards
+  shown = v;
+  bootFill.style.transform = `scaleX(${v})`;
+  root.style.setProperty('--boot', v.toFixed(3));
+  if (loaderPct) loaderPct.textContent = `${Math.round(v * 100)}%`;
+};
+const bootDone = () => { progress(1); bootBar.classList.add('is-done'); root.classList.add('is-booted'); };
 progress(0.05);
 
 const overlay = createOverlay();

@@ -14,7 +14,7 @@ const BZ = ROOM.z0 + 0.006; // conduit centre on back wall
 const LX = ROOM.x0 + 0.006; // conduit centre on left wall
 
 export function buildElectrical(ctx) {
-  const { M, walls, ceiling } = ctx;
+  const { M } = ctx;
   const tubes = [];   // { mesh, at, dur }
   const pops = [];    // { obj, at }
 
@@ -48,7 +48,7 @@ export function buildElectrical(ctx) {
   };
 
   /* ---------- back wall ---------- */
-  const B = walls.back;
+  const B = ctx.brick.back; // wall services belong to the raw shell
   addTube(B, onBack([[-2.95, 2.45], [1.75, 2.45]]), M.conduit, 13.2, 3.2);
   addTube(B, onBack([[-2.4, 2.45], [-2.4, 0.35]]), M.conduit, 15.0, 2.2);
   addTube(B, onBack([[-0.6, 2.45], [-0.6, 0.35]]), M.conduit, 15.4, 2.2);
@@ -63,7 +63,7 @@ export function buildElectrical(ctx) {
   socketBox(B, [1.7, 1.12, ROOM.z0], 0, 17.4);
 
   /* ---------- left wall (coords given as [z, y]) ---------- */
-  const L = walls.left;
+  const L = ctx.brick.left;
   addTube(L, onLeft([[-2.25, 2.52], [2.05, 2.52]]), M.conduit, 13.8, 3.4);
   addTube(L, onLeft([[-1.35, 2.52], [-1.35, 0.42]]), M.conduit, 15.6, 2.2);
   addTube(L, onLeft([[-1.05, 2.52], [-1.05, 1.02]]), M.conduit, 16.0, 1.8);
@@ -77,7 +77,7 @@ export function buildElectrical(ctx) {
   socketBox(L, [ROOM.x0, 0.35, -0.15], Math.PI / 2, 18.0);
 
   /* ---------- ceiling (lives in the ceiling group) ---------- */
-  const C = ceiling;
+  const C = ctx.ceilingMep;
   const cy = ROOM.h - 0.02;
   addTube(C, [[-2.7, cy, -1.95], [2.4, cy, -1.95]], M.conduit, 17.6, 2.6);
   addTube(C, [[-2.7, cy, -1.95], [-2.7, cy, 1.95], [2.4, cy, 1.95]], M.conduit, 18.0, 3.0);

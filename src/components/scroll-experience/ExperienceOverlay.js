@@ -8,15 +8,41 @@
  */
 import { STAGES, STAGE_LIST } from '../../content/site.js';
 import { renders } from '../../utils/renders.js';
+import { stackRect, POSTER, heroCalibration } from '../../three-scene/framing.js';
 
-const HANDOFF = 3.2; // % of scroll where the hero hands over to the live build
 
 export function createOverlay() {
   const section = document.getElementById('transformation');
   const $ = (id) => document.getElementById(id);
   const list = $('xp-list'), pipe = $('xp-pipe'), art = $('xp-art');
   const img = $('hero-stack');
-  if (img) img.src = renders['hero-masterpiece'] || '';
+  if (img) img.src = renders['hero-stack'] || renders['hero-masterpiece'] || '';
+
+  // Place the landing image with the same camera math as the live 3D, so the
+  // model in the picture covers the live model exactly on every screen size.
+  const posterRect = stackRect(POSTER.w, POSTER.h);
+  function placePoster() {
+    if (!img || !img.naturalWidth) return;
+    const cal = heroCalibration(img.naturalWidth, img.naturalHeight);
+    if (!cal) { img.removeAttribute('style'); img.classList.remove('is-placed'); return; } // unknown image: cover fit
+    const w = window.innerWidth, h = window.innerHeight;
+    const r = stackRect(w, h);
+    const k = ((r.x1 - r.x0) / (posterRect.x1 - posterRect.x0) + (r.y1 - r.y0) / (posterRect.y1 - posterRect.y0)) / 2;
+    const cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2;
+    const L = cx - ((posterRect.x0 + posterRect.x1) / 2) * k; // screen x of render px 0
+    const T = cy - ((posterRect.y0 + posterRect.y1) / 2) * k;
+    const f = k / cal.s;                                      // screen px per image px
+    Object.assign(img.style, {
+      position: 'absolute', maxWidth: 'none', objectFit: 'fill',
+      width: `${img.naturalWidth * f}px`, height: `${img.naturalHeight * f}px`,
+      left: `${L - cal.ox * f}px`, top: `${T - cal.oy * f}px`,
+    });
+    img.classList.add('is-placed');
+    if (art) art.style.transformOrigin = `${cx}px ${cy}px`;
+  }
+  if (img) { img.addEventListener('load', placePoster); if (img.complete) placePoster(); }
+  let placeRaf = 0;
+  window.addEventListener('resize', () => { cancelAnimationFrame(placeRaf); placeRaf = requestAnimationFrame(placePoster); });
   let jump = null;
 
   list.innerHTML = `<span class="xp__list-track" aria-hidden="true"><i id="list-fill"></i></span>` +
@@ -38,7 +64,7 @@ export function createOverlay() {
 
   const cap = { num: $('cap-num'), mark: $('cap-mark'), title: $('cap-title'), head: $('cap-head'), desc: $('cap-desc') };
   const rings = items.map((b) => b.querySelector('.stage__ring circle'));
-  let current = -1, started = null, final = null, lastP = -1;
+  let current = -1, started = null, final = null, lastP = -1, lastS = -1;
 
   function setStage(i) {
     current = i;
@@ -56,9 +82,15 @@ export function createOverlay() {
     section.querySelector('.xp__caption').classList.add('swap');
   }
 
-  function update(pct) {
-    if (Math.abs(pct - lastP) < 0.005) return;
-    lastP = pct;
+  /**
+   * pct = build progress (0..100) for the UI; sc = raw scroll percent.
+   * Landing (sc = 0) shows the photoreal render, pixel-matched to the live
+   * 3D stack; the first scroll dissolves it into the live model (see
+   * handoff), then the model takes itself apart and is rebuilt.
+   */
+  function update(pct, sc = pct) {
+    if (Math.abs(pct - lastP) < 0.005 && Math.abs(sc - lastS) < 0.005) return;
+    lastP = pct; lastS = sc;
     let i = STAGES.findIndex((s) => pct < s.end);
     if (i < 0) i = STAGES.length - 1;
     if (i !== current) setStage(i);
@@ -72,20 +104,40 @@ export function createOverlay() {
     // progress ring on the active stage = how far through this layer you are
     if (rings[i]) rings[i].style.strokeDashoffset = (100 - local * 100).toFixed(2);
 
-    // hero → live build handoff
-    const h = Math.max(0, Math.min(1, pct / HANDOFF));
-    art.style.opacity = (1 - h).toFixed(3);
-    art.style.transform = `scale(${(1 + h * 0.045).toFixed(4)})`;
-    art.style.visibility = h >= 1 ? 'hidden' : 'visible';
-    // the live 3D fades in smoothly as the hero masterpiece dissolves
-    document.documentElement.style.setProperty('--scene-o', Math.min(1, h * 1.25).toFixed(3));
-    const s = pct > HANDOFF * 0.55;
+    const s = sc > 0.9; // the intro leaves while the image dissolves
     if (s !== started) { started = s; section.classList.toggle('is-started', s); }
     const fn = pct > 95.2;
     if (fn !== final) { final = fn; section.classList.toggle('is-final', fn); }
   }
 
+  /** 3D ready: the live stack waits, pixel-matched, under the landing image. */
+  let live = false, lastH = -1;
+  function setLive() {
+    live = true;
+    section.classList.add('is-live');
+    document.documentElement.style.setProperty('--scene-o', '1');
+    handoff(Math.max(0, lastS), true);
+  }
+
+  /**
+   * Scroll-driven hand-over (sc = scroll %). The landing image dissolves into
+   * the live model, which sits in exactly the same pose underneath, while the
+   * intro text steps away — one continuous move, no cut.
+   */
+  const HANDOFF_START = 0.15;
+  let HANDOFF_AT = 1.8;
+  function handoff(sc, force = false) {
+    if (!live || !art) return;
+    const h = Math.max(0, Math.min(1, (sc - HANDOFF_START) / (HANDOFF_AT - HANDOFF_START)));
+    if (!force && Math.abs(h - lastH) < 0.002) return;
+    lastH = h;
+    const e = h * h * (3 - 2 * h); // smoothstep
+    art.style.opacity = (1 - e).toFixed(3);
+    art.style.transform = `scale(${(1 + 0.012 * e).toFixed(4)})`;
+    art.style.visibility = e > 0.995 ? 'hidden' : 'visible';
+  }
+
   setStage(0);
-  update(0);
-  return { update, onJump: (fn) => { jump = fn; } };
+  update(0, 0);
+  return { update, setLive, handoff, setHandoffAt: (v) => { HANDOFF_AT = v; }, onJump: (fn) => { jump = fn; } };
 }

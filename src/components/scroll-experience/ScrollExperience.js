@@ -28,20 +28,41 @@ export async function initExperience({ overlay, onProgress }) {
   let rT;
   window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { size(); ScrollTrigger.refresh(); }, 150); });
 
+  // Two timelines driven by one smoothed scroll value s (0..100):
+  //  · build  — the construction (0..100 of its own scale)
+  //  · camera — one fixed angle, only distance/target change (s scale)
+  // s 0..HANDOFF: the landing image dissolves into the live blueprint;
+  // s HANDOFF..100: the model is built layer by layer into the same composition.
+  const { HANDOFF, REWIND, buildToScroll } = await import('../../three-scene/CameraRig.js');
+  overlay.setHandoffAt(HANDOFF);
   const tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
   exp.buildTimeline(tl);
-  tl.eventCallback('onUpdate', () => { overlay.update(tl.progress() * 100); touch(); });
+  const ctl = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
+  exp.buildCameraTimeline(ctl);
+
+  const state = { s: 0 };
+  const apply = () => {
+    const s = state.s;
+    // 0..HANDOFF: the landing image dissolves into the live blueprint;
+    // from there every bit of scroll builds the model, layer by layer
+    const p = s < REWIND ? 0 : (s - REWIND) / (100 - REWIND);
+    tl.progress(Math.min(1, Math.max(0, p)));
+    ctl.progress(s / 100);
+    overlay.update(s < REWIND ? 0 : p * 100, s);
+    overlay.handoff(s);
+    touch();
+  };
+  apply();
 
   const trigger = ScrollTrigger.create({
     trigger: section, start: 'top top', end: 'bottom bottom',
-    scrub: reduced ? true : 0.7, animation: tl,
+    onUpdate: (self) => {
+      gsap.to(state, { s: self.progress * 100, duration: reduced ? 0 : 0.75, ease: 'power3.out', overwrite: true, onUpdate: apply });
+    },
   });
-  const scrollToPct = (pct) => {
-    const y = trigger.start + (trigger.end - trigger.start) * (pct / 100);
-    scrollToY(y);
-  };
-  overlay.onJump((i) => scrollToPct(i === 0 ? 4 : STAGES[i].start + 1.5));
-  document.getElementById('journey-btn')?.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); scrollToPct(4); }, true);
+  const scrollToS = (sv) => scrollToY(trigger.start + (trigger.end - trigger.start) * (sv / 100));
+  overlay.onJump((i) => scrollToS(buildToScroll(i === 0 ? 2.5 : STAGES[i].start + 1.5)));
+  document.getElementById('journey-btn')?.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); scrollToS(buildToScroll(2.5)); }, true);
 
   let visible = true;
   ScrollTrigger.create({
@@ -51,9 +72,9 @@ export async function initExperience({ overlay, onProgress }) {
 
   window.addEventListener('bw:refreshed', (e) => {
     if (e.detail.view !== 'home') return;
-    tl.progress(trigger.progress);
-    const tw = trigger.getTween && trigger.getTween();
-    if (tw) tw.progress(1);
+    gsap.killTweensOf(state);
+    state.s = trigger.progress * 100;
+    apply();
     touch(3);
   });
 
@@ -72,11 +93,14 @@ export async function initExperience({ overlay, onProgress }) {
   gsap.ticker.add(tick);
   exp.render(0);
   canvas.classList.add('is-ready');
+  overlay.setLive();
 
   if (quality.capture) {
     window.__bw = {
-      setProgress(p) { trigger.disable(false); tl.progress(p / 100); overlay.update(p); exp.render(0); },
-      scrollTo(p) { scrollToY(trigger.start + (trigger.end - trigger.start) * (p / 100), { instant: true }); },
+      // p = build percent (0..100); s = scroll percent
+      setProgress(p) { trigger.disable(false); gsap.killTweensOf(state); state.s = buildToScroll(p); apply(); exp.render(0); },
+      setScroll(sv) { trigger.disable(false); gsap.killTweensOf(state); state.s = sv; apply(); exp.render(0); },
+      scrollTo(p) { scrollToY(trigger.start + (trigger.end - trigger.start) * (buildToScroll(p) / 100), { instant: true }); },
       exp, tl, trigger,
     };
   }

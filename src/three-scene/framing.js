@@ -1,0 +1,101 @@
+/**
+ * Camera framing as plain math (no three.js), shared by:
+ *  - CameraRig: turns the tweened state into the live camera
+ *  - ExperienceOverlay: places the landing image so the model in it sits
+ *    exactly where the live model will be drawn, on any screen size — the
+ *    scroll hand-over from image to 3D is then a pure dissolve, no shift.
+ */
+import { ROOM, STACK } from './config.js';
+
+const AZ = 27 * Math.PI / 180;   // around Y, from the open front (+Z) toward +X
+const EL = 17 * Math.PI / 180;   // above the horizon
+
+/** state from target (x,y,z) + distance, at the fixed hero angle */
+function at(tx, ty, tz, d, fov = 28) {
+  return {
+    tx, ty, tz, fov, shift: 1, fit: 1,
+    px: tx + d * Math.sin(AZ) * Math.cos(EL),
+    py: ty + d * Math.sin(EL),
+    pz: tz + d * Math.cos(AZ) * Math.cos(EL),
+  };
+}
+
+export const CAMERA_STATES = {
+  stack: at(0, 4.15, -0.15, 27),     // hero + final: the whole exploded stack
+  base: at(-0.1, 1.35, -0.2, 12.8),  // structure: the shell on its plinth
+  mep: at(-0.1, 2.3, -0.2, 14.2),    // engineering: walls + services above
+  wall: at(-0.7, 1.45, -1.0, 9.4),   // wall preparation: closer, same angle
+  lift: at(0, 3.4, -0.2, 17.6),      // the shell lifts off the finished walls
+  room: at(-0.1, 3.6, -0.2, 18.6),   // materials & furniture, top still in view
+};
+
+/** Scroll scale (0..100 of the section). */
+export const HANDOFF = 1.8; // 0..HANDOFF: the landing image dissolves into the live blueprint
+export const REWIND = HANDOFF; // the build starts as soon as the image has gone (no teardown)
+export const buildToScroll = (p) => REWIND + p * (100 - REWIND) / 100;
+
+const NARROW_MIN_D = 17;
+
+/** The landing composition was rendered from the live scene at this viewport. */
+export const POSTER = { w: 1600, h: 1000 };
+
+/**
+ * Known landing images, by pixel size → how they sit on that 1600×1000 render:
+ * image px = o + render px × s. An image of any other size falls back to a
+ * plain cover fit (re-measure it and add a line here to pixel-match it).
+ */
+const HERO_IMAGES = [
+  { w: 1600, h: 1000, s: 1, ox: 0, oy: 0 },              // raw 3D render (alpha)
+];
+export const heroCalibration = (w, h) => HERO_IMAGES.find((c) => c.w === w && c.h === h) || null;
+
+/** Camera for a rig state on a w×h screen: position, target, fov, view offset. */
+export function cameraFor(rig, w, h) {
+  const aspect = w / h;
+  const narrow = aspect < 1;
+  // portrait screens: the stack is tall, so pull back only for its width
+  const fitMax = aspect < 1.2 ? Math.min(2.2, Math.pow(1.2 / aspect, 0.72)) : 1;
+  // desktop: the stack sits between the left text and the right stage list
+  const side = narrow ? 1 : 1 + Math.max(0, (1500 - w) / 1500) * 0.45;
+  const k = (1 + (fitMax - 1) * rig.fit) * (1 + (side - 1) * rig.fit);
+  let ox = rig.px - rig.tx, oy = rig.py - rig.ty, oz = rig.pz - rig.tz;
+  // phones: close-ups crop too hard on a tall screen, so keep a minimum distance
+  if (narrow) {
+    const d = Math.hypot(ox, oy, oz);
+    if (d < NARROW_MIN_D) { const m = NARROW_MIN_D / d; ox *= m; oy *= m; oz *= m; }
+  }
+  ox *= k; oy *= k; oz *= k;
+  // narrow screens: drop the room below the caption at the top;
+  // desktop: nudge it right, between caption and stage list (wider without the list)
+  const dx = w <= 1180 ? 0.15 : 0.07;
+  return {
+    pos: [rig.tx + ox, rig.ty + oy, rig.tz + oz],
+    target: [rig.tx, rig.ty, rig.tz],
+    fov: rig.fov * (narrow ? 1 + 0.32 * (1 - rig.fit) : 1),
+    aspect,
+    offX: narrow ? 0 : -w * dx * rig.fit,
+    offY: narrow ? -h * 0.13 * rig.fit : h * 0.02,
+  };
+}
+
+/** Screen rectangle of the stack's gold frame for the hero state on a w×h screen. */
+export function stackRect(w, h) {
+  const c = cameraFor(CAMERA_STATES.stack, w, h);
+  const [cx, cy, cz] = c.pos;
+  let fx = c.target[0] - cx, fy = c.target[1] - cy, fz = c.target[2] - cz;
+  const fl = Math.hypot(fx, fy, fz); fx /= fl; fy /= fl; fz /= fl;
+  let rx = -fz, rz = fx; // forward × up(0,1,0)
+  const rl = Math.hypot(rx, rz); rx /= rl; rz /= rl;
+  const ux = -rz * fy, uy = rz * fx - rx * fz, uz = rx * fy; // right × forward
+  const t = Math.tan((c.fov * Math.PI) / 360);
+  const xs = [ROOM.x0 - 0.42, ROOM.x1 + 0.37], ys = [-0.22, STACK.top], zs = [ROOM.z0 - 0.42, ROOM.z1 + 0.22];
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const X of xs) for (const Y of ys) for (const Z of zs) {
+    const vx = X - cx, vy = Y - cy, vz = Z - cz;
+    const d = vx * fx + vy * fy + vz * fz;
+    const sx = ((vx * rx + vz * rz) / (d * t * c.aspect) + 1) / 2 * w - c.offX;
+    const sy = (1 - (vx * ux + vy * uy + vz * uz) / (d * t)) / 2 * h - c.offY;
+    x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+  }
+  return { x0, x1, y0, y1 };
+}

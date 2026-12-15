@@ -12,7 +12,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { createTextures } from './textures.js';
 import { createMaterials } from './materials.js';
-import { EXPLODE, ROOM } from './config.js';
+import { ROOM, STACK } from './config.js';
 import { buildStructure } from './layers/Structure.js';
 import { buildElectrical } from './layers/Electrical.js';
 import { buildWallPreparation } from './layers/WallPreparation.js';
@@ -55,11 +55,12 @@ export async function createSceneCanvas({ canvas, quality, reducedMotion, onProg
   const root = named('09_FINAL_SCENE');
   scene.add(root);
   const walls = { back: named('WallGroup_Back'), left: named('WallGroup_Left') };
-  const ceiling = named('05_CEILING');
+  const ceiling = named('05b_CEILING_FINISH');   // stack level 3
+  const ceilingMep = named('05a_CEILING_MEP');   // stack level 2
   const floor = named('06_FINISHES_Floor');
-  root.add(walls.back, walls.left, ceiling, floor);
+  root.add(walls.back, walls.left, ceiling, ceilingMep, floor);
 
-  const ctx = { scene, M, T, root, walls, ceiling, floor, quality, planes: {} };
+  const ctx = { scene, M, T, root, walls, ceiling, ceilingMep, floor, quality, planes: {} };
   const structure = buildStructure(ctx);
   const electrical = buildElectrical(ctx);
   const wallPrep = buildWallPreparation(ctx);
@@ -81,11 +82,25 @@ export async function createSceneCanvas({ canvas, quality, reducedMotion, onProg
   const plinthHalo = buildPlinthHalo();
   scene.add(plinthHalo);
 
+  const frame = buildStackFrame();
+  scene.add(frame.group);
+
+  // final stacked pose: used to draw the blueprint, then reset for the build
+  const levels = [
+    [ctx.brick.back, STACK.brick], [ctx.brick.left, STACK.brick],
+    [ceilingMep, STACK.ceilMep], [ceiling, STACK.ceilFinish],
+  ];
+  levels.forEach(([g, y]) => { g.position.y = y; });
+
   // blueprint must be captured while every object is in its final pose
   const blueprint = buildBlueprint(ctx, {
     edges: [scene.getObjectByName('Brick_BackWall'), scene.getObjectByName('Brick_LeftWall'), scene.getObjectByName('Structure_FloorSlab')],
-    boxes: [furniture.group, scene.getObjectByName('MediaWall'), scene.getObjectByName('Ceiling_RingPendant'), scene.getObjectByName('Window'), scene.getObjectByName('Door')],
+    boxes: [furniture.group, scene.getObjectByName('MediaWall'), scene.getObjectByName('Ceiling_RingPendant'), scene.getObjectByName('Window'), scene.getObjectByName('Door'),
+      ...ceiling.children.filter((c) => c.name.startsWith('Bulkhead'))],
   });
+  levels.forEach(([g]) => { g.position.y = 0; });
+  ceiling.position.y = STACK.ceilFinish;   // the finished ceiling is always built at the top
+  ceilingMep.position.y = STACK.mepPreview; // services float just above the walls until the lift
 
   const rig = createCameraRig({ reducedMotion });
 
@@ -114,22 +129,29 @@ export async function createSceneCanvas({ canvas, quality, reducedMotion, onProg
     furniture.animate(tl);
     decoration.animate(tl);
     lighting.animate(tl);
-    // exploded view: walls step slightly outward, then close for the reveal
-    tl.fromTo(walls.back.position, { z: 0 }, { z: -EXPLODE.wall, duration: 2, ease: 'power2.inOut' }, 12.3);
-    tl.fromTo(walls.left.position, { x: 0 }, { x: -EXPLODE.wall, duration: 2, ease: 'power2.inOut' }, 12.5);
-    tl.to(walls.back.position, { z: 0, duration: 3.2, ease: 'power2.inOut' }, 88.0);
-    tl.to(walls.left.position, { x: 0, duration: 3.2, ease: 'power2.inOut' }, 88.2);
-    tl.fromTo(renderer, { toneMappingExposure: 1.0 }, { toneMappingExposure: 1.12, duration: 6 }, 90);
-    rig.animate(tl);
+    // the stack forms: the raw shell (with its services) lifts off the
+    // finished walls, and the ceiling services rise to their own level
+    [ctx.brick.back, ctx.brick.left].forEach((g, i) => {
+      tl.fromTo(g.position, { y: 0 }, { y: STACK.brick, duration: 3.2, ease: 'power3.inOut' }, 37.0 + i * 0.15);
+    });
+    tl.fromTo(ceilingMep.position, { y: STACK.mepPreview }, { y: STACK.ceilMep, duration: 3.4, ease: 'power3.inOut' }, 36.9);
+    frame.animate(tl);
+    tl.fromTo(renderer, { toneMappingExposure: 1.0 }, { toneMappingExposure: 1.08, duration: 6 }, 90);
     tl.set({}, {}, 100); // pin total duration to 100
+  }
+
+  /** Camera path on the scroll scale (0..100 of the whole section). */
+  function buildCameraTimeline(ctl) {
+    rig.animate(ctl);
+    ctl.set({}, {}, 100);
   }
 
   let width = 1, height = 1;
   // detail: 'motion' renders lighter while scrolling, 'still' sharpens the
   // settled frame. Effective ratio = adaptive dpr × detail factor.
-  const DETAIL = { motion: quality.mobile ? 0.85 : 0.8, still: quality.low ? 1 : 1.2 };
+  const DETAIL = { motion: quality.mobile ? 0.8 : 0.8, still: quality.low ? 1 : quality.mobile ? 1.3 : 1.3 };
   let detail = 'still';
-  const effDpr = () => Math.min(2.25, Math.max(0.7, dpr * DETAIL[detail]));
+  const effDpr = () => Math.min(quality.dprCap, Math.max(0.7, dpr * DETAIL[detail]));
   function resize(w, h) {
     width = w; height = h;
     const r = effDpr();
@@ -190,7 +212,7 @@ export async function createSceneCanvas({ canvas, quality, reducedMotion, onProg
   }
 
   onProgress(1);
-  return { renderer, scene, camera, rig, buildTimeline, resize, render, setDetail, dispose, textures: T, getDpr: () => dpr };
+  return { renderer, scene, camera, rig, buildTimeline, buildCameraTimeline, resize, render, setDetail, dispose, textures: T, getDpr: () => dpr };
 }
 
 /** Glowing champagne-gold perimeter line & subtle warm floor wash under the plinth. */
@@ -263,4 +285,32 @@ function backgroundTexture() {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
+}
+
+/** Thin gold frame around the whole stack (corner verticals + level outlines). */
+function buildStackFrame() {
+  const g = new THREE.Group();
+  g.name = 'Stack_GoldFrame';
+  const x0 = ROOM.x0 - 0.42, x1 = ROOM.x1 + 0.37, z0 = ROOM.z0 - 0.42, z1 = ROOM.z1 + 0.22;
+  const y0 = -0.22, y1 = STACK.top;
+  const pts = [];
+  const seg = (a, b) => pts.push(...a, ...b);
+  [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].forEach(([x, z]) => seg([x, y0, z], [x, y1, z]));
+  [y0, y1].forEach((y) => {
+    seg([x0, y, z0], [x1, y, z0]); seg([x1, y, z0], [x1, y, z1]);
+    seg([x1, y, z1], [x0, y, z1]); seg([x0, y, z1], [x0, y, z0]);
+  });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  const mat = new THREE.LineBasicMaterial({ color: new THREE.Color(2.1, 1.62, 1.02), transparent: true, opacity: 0.55, toneMapped: false, depthWrite: false });
+  const lines = new THREE.LineSegments(geo, mat);
+  g.add(lines);
+  const count = pts.length / 3;
+  function animate(tl) {
+    const p = { f: 0 };
+    geo.setDrawRange(0, 0);
+    tl.fromTo(p, { f: 0 }, { f: 1, duration: 5, ease: 'power2.inOut',
+      onUpdate: () => geo.setDrawRange(0, Math.floor(p.f * count / 2) * 2) }, 86.5);
+  }
+  return { group: g, animate };
 }

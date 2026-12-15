@@ -58,6 +58,7 @@ export function buildStructure(ctx) {
   left.add(boxB(-3.32, -3.0, ROOM.wallH, ROOM.h, -2.25, 2.3, conc, { name: 'Beam_Left' }));
   left.add(boxB(-3.27, -2.998, WINDOW.y1, ROOM.wallH, WINDOW.z0 - 0.12, WINDOW.z1 + 0.05, conc, { name: 'Lintel_Window' }));
   walls.left.add(left);
+  ctx.brick = { back, left }; // the raw shell lifts as one level of the stack
 
   function animate(tl) {
     // slab rises into place
@@ -75,6 +76,8 @@ export function buildStructure(ctx) {
         rise.constant = h < ROOM.wallH ? Math.ceil(h / COURSE) * COURSE + 0.0001 : h;
       },
     }, 3.0);
+    // once built, stop clipping so the shell can lift into the stack
+    tl.fromTo(rise, { constant: ROOM.h + 0.05 }, { constant: 100, duration: 0.01, immediateRender: false }, 10.2);
   }
 
   return { animate, slab, rise };

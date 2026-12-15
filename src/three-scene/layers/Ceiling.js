@@ -10,7 +10,7 @@
  * closes for the final interior shot.
  */
 import * as THREE from 'three';
-import { ROOM, EXPLODE } from '../config.js';
+import { ROOM } from '../config.js';
 import { boxB, box, cyl, showAt, clamp01, easeOut3 } from '../helpers.js';
 import { clipped } from '../materials.js';
 
@@ -20,7 +20,8 @@ const BAND_Y0 = 2.65, BOARD_Y = 2.94;
 export function buildCeiling(ctx) {
   const { M, ceiling, quality } = ctx;
   // keeps points where x + z <= k*sqrt2 (back-left half). k animates to "open".
-  const cut = new THREE.Plane(new THREE.Vector3(-1, 0, -1).normalize(), 0.4);
+  // stacked composition: no cutaway needed (plane parked far away)
+  const cut = new THREE.Plane(new THREE.Vector3(-1, 0, -1).normalize(), 99);
   ctx.planes.ceilingCut = cut;
   const P = [cut];
   const conc = clipped(M.ceilConcrete, P);
@@ -29,8 +30,7 @@ export function buildCeiling(ctx) {
   gyp.side = THREE.DoubleSide;
 
   /* concrete soffit */
-  const slab = boxB(-3.32, 3.25, ROOM.h, ROOM.h + 0.2, -2.57, 2.3, conc, { name: 'Ceiling_ConcreteSlab' });
-  ceiling.add(slab);
+  // (the concrete soffit is omitted in the stacked composition)
 
   /* metal framework: primary + secondary channels (instanced) and hangers */
   const frame = new THREE.Group();
@@ -59,7 +59,7 @@ export function buildCeiling(ctx) {
     [IN.x1, IN.x1 + 0.02, BAND_Y0, BAND_Y0 + 0.02, IN.z0, IN.z1],
   ];
   studs.forEach((s) => frame.add(boxB(...s, steel)));
-  ceiling.add(frame);
+  ctx.ceilingMep.add(frame); // framework travels with the ceiling services level
 
   /* gypsum boards — central field split into 8 boards */
   const boards = [];
@@ -95,6 +95,19 @@ export function buildCeiling(ctx) {
     [IN.x1 - e, IN.x1 + e, ly0, ly1, IN.z0, IN.z1],
   ].forEach((s) => cove.add(boxB(...s, M.led, { cast: false })));
   ceiling.add(cove);
+  // seen from above (the stack view), the recess edge and downlights glow too
+  const topGlow = new THREE.Group();
+  topGlow.name = 'Ceiling_TopGlow';
+  const ty = 2.957, tw = 0.04;
+  // dark plenum cap so the glowing recess reads from above, like the hero visual
+  topGlow.add(boxB(-3, 3, 2.951, 2.955, -2.25, 2.25, M.plenum, { cast: false }));
+  [
+    [IN.x0, IN.x1, ty, ty + 0.004, IN.z0 - tw, IN.z0 + tw],
+    [IN.x0, IN.x1, ty, ty + 0.004, IN.z1 - tw, IN.z1 + tw],
+    [IN.x0 - tw, IN.x0 + tw, ty, ty + 0.004, IN.z0, IN.z1],
+    [IN.x1 - tw, IN.x1 + tw, ty, ty + 0.004, IN.z0, IN.z1],
+  ].forEach((s) => topGlow.add(boxB(...s, M.led, { cast: false })));
+  ceiling.add(topGlow);
 
   /* downlights in the bulkhead soffit */
   const downs = new THREE.Group();
@@ -129,13 +142,10 @@ export function buildCeiling(ctx) {
   }
   pendant.add(cyl(0.06, 0.06, 0.012, M.brass, { y: BOARD_Y - PY - 0.018 }));
   pendant.position.set(PX, PY, PZ);
-  ceiling.add(pendant);
+  ctx.root.add(pendant); // the pendant belongs to the finished room
 
   function animate(tl) {
     // ----- stage 1: soffit lowers into its exploded "lifted" position
-    showAt(tl, slab, 8.6);
-    ceiling.position.y = 6;
-    tl.fromTo(ceiling.position, { y: 6 }, { y: EXPLODE.ceiling, duration: 3.2, ease: 'power3.out' }, 8.6);
 
     // ----- stage 4: framework, boards, details, light
     showAt(tl, frame, 42.0);
@@ -157,6 +167,7 @@ export function buildCeiling(ctx) {
     }, 43.6);
     showAt(tl, slot, 46.6);
     showAt(tl, cove, 46.6);
+    showAt(tl, topGlow, 46.6);
     showAt(tl, downs, 46.8);
     showAt(tl, pendant, 47.2);
     tl.fromTo(pendant.position, { y: PY + 0.9 }, { y: PY, duration: 1.8, ease: 'power3.out' }, 47.2);
@@ -164,8 +175,6 @@ export function buildCeiling(ctx) {
     tl.fromTo(M.downlight, { emissiveIntensity: 0 }, { emissiveIntensity: 4, duration: 2.2, ease: 'power1.inOut' }, 48.6);
 
     // ----- stage 7: exploded view closes, cutaway opens for the interior shot
-    tl.to(ceiling.position, { y: 0, duration: 3.6, ease: 'power2.inOut' }, 87.6);
-    tl.fromTo(cut, { constant: 0.4 }, { constant: 9, duration: 3.0, ease: 'power1.in' }, 91.6);
   }
 
   return { animate, pendantPos: new THREE.Vector3(PX, PY, PZ) };
