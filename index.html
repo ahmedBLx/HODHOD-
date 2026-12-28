@@ -23,6 +23,11 @@
   </script>
 </head>
 <body data-route="home">
+  <!-- fixed drafting-table backdrop: one still image (wide for laptops, tall for phones) + three soft lights -->
+  <div class="backdrop" id="bw-backdrop" aria-hidden="true">
+    <i class="backdrop__light backdrop__light--key"></i><i class="backdrop__light backdrop__light--wash"></i><i class="backdrop__light backdrop__light--rim"></i>
+    <i class="backdrop__sheet"></i>
+  </div>
   <canvas id="scene-canvas" aria-hidden="true"></canvas>
   <div class="boot-bar" id="boot-bar" aria-hidden="true"><span id="boot-fill"></span></div>
 

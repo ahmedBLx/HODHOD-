@@ -15,12 +15,10 @@ import { renderFallback } from './components/scroll-experience/fallback.js';
 import { hasWebGL } from './utils/webgl.js';
 import { initSmoothScroll } from './utils/scroll.js';
 import { initI18n } from './i18n/i18n.js';
-import { initBlueprintBackground } from './components/common/BlueprintBackground.js';
 
 gsap.registerPlugin(ScrollTrigger);
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 initSmoothScroll();
-initBlueprintBackground();
 
 // The page is usable immediately; the 3D loads behind a thin progress bar.
 const bootBar = document.getElementById('boot-bar');

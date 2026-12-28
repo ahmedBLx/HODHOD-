@@ -13,7 +13,7 @@ const EL = 14 * Math.PI / 180;   // above the horizon: looks into the room past 
 /** state from target (x,y,z) + distance, at the fixed hero angle */
 function at(tx, ty, tz, d, fov = 28) {
   return {
-    tx, ty, tz, fov, shift: 1, fit: 1,
+    tx, ty, tz, fov, shift: 1, fit: 1, center: 0,
     px: tx + d * Math.sin(AZ) * Math.cos(EL),
     py: ty + d * Math.sin(EL),
     pz: tz + d * Math.cos(AZ) * Math.cos(EL),
@@ -29,7 +29,8 @@ export const CAMERA_STATES = {
   lift: at(-0.2, 2.1, -0.6, 17),      // ceiling: cove light, downlights and the pendant
   room: at(-0.8, 0.85, -0.7, 17.5),    // materials: travertine floor, stone and fluted oak
   furn: at(0.3, 0.7, 0, 16.5),      // furniture: the lounge group
-  final: at(0, 1.3, -0.1, 18.6),     // final look: the whole finished room, close and clear
+  // final look: centred and full-width, shown like a photograph (layout offsets off)
+  final: { ...at(0, 1.3, 0, 12.4), center: 1 },
 };
 
 /** Scroll scale (0..100 of the section). */
@@ -60,8 +61,11 @@ export function cameraFor(rig, w, h) {
   const fitMax = aspect < 1.3 ? Math.min(3, Math.pow(1.3 / aspect, 0.85)) : 1;
   // desktop: the room sits between the left text and the right stage list
   const side = narrow ? 1 : 1 + Math.max(0, (1500 - w) / 1500) * 0.45;
-  const k = (1 + (fitMax - 1) * rig.fit) * (1 + (side - 1) * rig.fit);
-  const kk = narrow ? k * 0.9 : k;   // phones: the room fits the width with a small margin
+  const c = rig.center ?? 0;                   // 0 = sits in the layout's open area, 1 = centred, full-width
+  // keep the model inside the open middle of the drafting-table backdrop
+  const roomy = narrow ? 1.06 : 1.12;
+  const k = (1 + (fitMax - 1) * rig.fit) * (1 + (side - 1) * rig.fit * (1 - c)) * (1 + (roomy - 1) * (1 - c));
+  const kk = narrow ? k * 0.9 : k;
   let ox = rig.px - rig.tx, oy = rig.py - rig.ty, oz = rig.pz - rig.tz;
   // phones: close-ups crop too hard on a tall screen, so keep a minimum distance
   if (narrow) {
@@ -80,8 +84,8 @@ export function cameraFor(rig, w, h) {
     target: [rig.tx, rig.ty, rig.tz],
     fov: rig.fov * (narrow ? 1 + 0.32 * (1 - rig.fit) : 1),
     aspect,
-    offX: narrow ? 0 : -w * dx * rig.fit * side2,
-    offY: narrow ? -h * 0.13 * rig.fit : h * 0.02,
+    offX: narrow ? 0 : -w * dx * rig.fit * side2 * (1 - c),
+    offY: (narrow ? -h * 0.08 * rig.fit : h * 0.02) * (1 - c),
   };
 }
 
