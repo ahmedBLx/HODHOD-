@@ -133,7 +133,7 @@ export function createOverlay() {
     lastH = h;
     const e = h * h * (3 - 2 * h); // smoothstep
     art.style.opacity = (1 - e).toFixed(3);
-    art.style.transform = `scale(${(1 + 0.012 * e).toFixed(4)})`;
+    art.style.transform = `scale(${(1 + 0.1 * e).toFixed(4)})`; // the picture pushes in as it dissolves
     art.style.visibility = e > 0.995 ? 'hidden' : 'visible';
   }
 

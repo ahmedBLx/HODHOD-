@@ -80,3 +80,15 @@ Run **`cleanup.cmd`** once (double-click it). It removes files from earlier vers
 
 - The 3D room and the "3D Model Study" images are illustrative visualizations, not construction drawings.
 - The "Signature Study" images are design visuals, not photographs of completed client projects.
+
+## Arabic / English
+
+- The page is written in English; `src/i18n/ar.js` holds the Arabic for every
+  piece of copy (keyed by the exact English text) plus a few patterns
+  (`3 of 8 ready`, `Stage 2: …`).
+- `src/i18n/i18n.js` translates the page at start-up and keeps text that
+  scripts add later translated; Arabic switches the page to RTL.
+- The navbar button switches language (saved on the device; `?lang=ar` also
+  works). Arabic-language browsers open in Arabic by default.
+- **When you add or change English copy, add the same line to `ar.js`.**
+  Anything missing simply stays in English.

@@ -39,7 +39,8 @@ export function initHome() {
     const step = (dir) => {
       const card = track.querySelector('.card');
       const w = card ? card.getBoundingClientRect().width + 18 : 320;
-      track.scrollBy({ left: dir * w, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      const sign = document.documentElement.dir === 'rtl' ? -1 : 1; // RTL: “next” travels left
+      track.scrollBy({ left: dir * w * sign, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     };
     document.getElementById('car-prev').addEventListener('click', () => step(-1));
     document.getElementById('car-next').addEventListener('click', () => step(1));

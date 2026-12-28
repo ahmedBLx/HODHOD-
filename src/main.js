@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { initRouter, currentRoute } from './router.js';
 import { initNavigation } from './components/navigation/navigation.js';
 import { initReveal } from './components/common/reveal.js';
+import { initMotion } from './components/common/motion.js';
 import { initHome } from './components/home/home.js';
 import { initProjects } from './components/projects/projects.js';
 import { initPages, pageScrollFx } from './components/pages/pages.js';
@@ -13,6 +14,7 @@ import { initExperience } from './components/scroll-experience/ScrollExperience.
 import { renderFallback } from './components/scroll-experience/fallback.js';
 import { hasWebGL } from './utils/webgl.js';
 import { initSmoothScroll } from './utils/scroll.js';
+import { initI18n } from './i18n/i18n.js';
 
 gsap.registerPlugin(ScrollTrigger);
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -40,7 +42,9 @@ initHome();
 initProjects();
 initPages();
 initPlanner();
+initI18n(); // translate everything built so far, before headings are split into words
 initReveal();
+initMotion();
 initNavigation();
 
 /* Home ScrollTriggers sleep while another page is shown. */

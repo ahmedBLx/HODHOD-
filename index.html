@@ -6,10 +6,21 @@
   <title>Beyond Walls — Interior Design | The Art of Transformation</title>
   <meta name="claude:search" content="Website for an interior design studio. The home page opens on a dark, warm hero with an exploded 3D living room, a numbered list of seven construction stages on the right and a timeline along the bottom; scrolling builds the room layer by layer from brick to final styling. Also pages for services, process, projects, about and a contact project planner. Also: architecture studio website, scroll-driven 3D, luxury interior landing page.">
   <meta name="description" content="Beyond Walls Interior Design. From raw materials to refined living — we design beyond walls." />
-  <meta name="theme-color" content="#0c0907" />
+  <meta name="theme-color" content="#0a0909" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Manrope:wght@300;400;500;600&family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    /* language + direction before first paint (Arabic: no flash of English) */
+    try {
+      var q = new URLSearchParams(location.search).get('lang'), l = q || localStorage.getItem('bw-lang') ||
+        ((navigator.language || '').toLowerCase().indexOf('ar') === 0 ? 'ar' : 'en');
+      if (l === 'ar') {
+        var d = document.documentElement; d.lang = 'ar'; d.dir = 'rtl'; d.classList.add('i18n-pending');
+        setTimeout(function () { d.classList.remove('i18n-pending'); }, 2500);
+      }
+    } catch (e) {}
+  </script>
 </head>
 <body data-route="home">
   <canvas id="scene-canvas" aria-hidden="true"></canvas>
@@ -53,7 +64,10 @@
       <a href="#start" data-route-link="start">Contact</a>
       <i class="nav__indicator" id="nav-indicator" aria-hidden="true"></i>
     </nav>
-    <a class="btn btn--outline nav__cta" href="#start">Start Your Project <span class="arrow">↗</span></a>
+    <div class="nav__end">
+      <button type="button" class="lang-switch" data-lang-switch aria-label="Switch language / تغيير اللغة"><span>العربية</span></button>
+      <a class="btn btn--outline nav__cta" href="#start">Start Your Project <span class="arrow">↗</span></a>
+    </div>
     <button class="nav__burger" id="nav-burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
   </header>
 

@@ -25,6 +25,11 @@ export function detectQuality() {
   else if (mobile) { maxDpr = Math.min(native, 2.5); dpr = Math.min(maxDpr, 2.25); minDpr = Math.min(native, 1.25); }
   else { maxDpr = Math.min(Math.max(native, 1.5), 2); dpr = maxDpr; minDpr = 1; }
 
+  // ?dpr=1.25 pins the render resolution (filming / testing)
+  const pin = parseFloat(params.get('dpr'));
+  let dprCap = mobile ? 2.75 : 2.5;
+  if (pin > 0) { dpr = maxDpr = minDpr = dprCap = pin; }
+
   return {
     mobile,
     low,
@@ -41,6 +46,7 @@ export function detectQuality() {
     maxDpr,
     minDpr,
     // ceiling for dpr × detail factor; phones get more headroom for the settled frame
-    dprCap: mobile ? 2.75 : 2.5,
+    dprCap,
+    pinned: pin > 0,
   };
 }

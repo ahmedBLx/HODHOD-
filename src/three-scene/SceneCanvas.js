@@ -143,7 +143,7 @@ export async function createSceneCanvas({ canvas, quality, reducedMotion, onProg
   let width = 1, height = 1;
   // detail: 'motion' renders lighter while scrolling, 'still' sharpens the
   // settled frame. Effective ratio = adaptive dpr × detail factor.
-  const DETAIL = { motion: quality.mobile ? 0.8 : 0.8, still: quality.low ? 1 : quality.mobile ? 1.3 : 1.3 };
+  const DETAIL = quality.pinned ? { motion: 1, still: 1 } : { motion: quality.mobile ? 0.8 : 0.8, still: quality.low ? 1 : quality.mobile ? 1.3 : 1.3 };
   let detail = 'still';
   const effDpr = () => Math.min(quality.dprCap, Math.max(0.7, dpr * DETAIL[detail]));
   function resize(w, h) {
@@ -230,8 +230,8 @@ function buildPlinthHalo() {
   c.width = 256; c.height = 256;
   const x = c.getContext('2d');
   const gr = x.createRadialGradient(128, 128, 12, 128, 128, 126);
-  gr.addColorStop(0, 'rgba(224, 180, 118, 0.26)');
-  gr.addColorStop(0.55, 'rgba(184, 134, 72, 0.09)');
+  gr.addColorStop(0, 'rgba(214, 194, 160, 0.2)');
+  gr.addColorStop(0.55, 'rgba(170, 146, 112, 0.07)');
   gr.addColorStop(1, 'rgba(0, 0, 0, 0)');
   x.fillStyle = gr;
   x.fillRect(0, 0, 256, 256);
@@ -253,18 +253,18 @@ function backgroundTexture() {
   c.width = 1024; c.height = 640;
   const x = c.getContext('2d');
   const g = x.createRadialGradient(540, 310, 20, 520, 320, 680);
-  g.addColorStop(0, '#2a1f16');
-  g.addColorStop(0.45, '#15100c');
-  g.addColorStop(1, '#0b0806');
+  g.addColorStop(0, '#1d1b19');
+  g.addColorStop(0.45, '#111010');
+  g.addColorStop(1, '#0a0909');
   x.fillStyle = g;
   x.fillRect(0, 0, 1024, 640);
 
   // subtle moody architectural pillar bands in deep shadow
   [[190, 62, 0.045], [750, 74, 0.04], [890, 54, 0.025]].forEach(([px, pw, a]) => {
     const pg = x.createLinearGradient(px, 0, px + pw, 0);
-    pg.addColorStop(0, `rgba(224, 190, 134, ${a})`);
-    pg.addColorStop(0.25, 'rgba(20, 15, 11, 0.35)');
-    pg.addColorStop(1, 'rgba(8, 6, 4, 0.55)');
+    pg.addColorStop(0, `rgba(210, 192, 160, ${a})`);
+    pg.addColorStop(0.25, 'rgba(17, 16, 15, 0.35)');
+    pg.addColorStop(1, 'rgba(7, 7, 6, 0.55)');
     x.fillStyle = pg;
     x.fillRect(px, 0, pw, 640);
   });

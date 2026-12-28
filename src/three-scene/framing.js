@@ -21,12 +21,12 @@ function at(tx, ty, tz, d, fov = 28) {
 }
 
 export const CAMERA_STATES = {
-  stack: at(0, 1.25, -0.1, 19),      // hero + final: the whole assembled room
-  base: at(-0.1, 0.95, -0.2, 14.5),  // structure: the shell on its plinth
-  mep: at(-0.1, 1.2, -0.2, 15),      // engineering: services in the walls and ceiling
-  wall: at(-0.3, 1.1, -0.5, 16.2),   // wall preparation: a little closer, same angle
-  lift: at(0, 1.45, -0.3, 15.5),     // ceiling design
-  room: at(-0.1, 1.2, -0.2, 16.5),   // materials & furniture
+  stack: at(0, 1.25, -0.1, 22.5),      // hero + final: the whole assembled room
+  base: at(-0.1, 0.95, -0.2, 18),  // structure: the shell on its plinth
+  mep: at(-0.1, 1.2, -0.2, 18.5),      // engineering: services in the walls and ceiling
+  wall: at(-0.3, 1.1, -0.5, 19.5),   // wall preparation: a little closer, same angle
+  lift: at(0, 1.45, -0.3, 19),     // ceiling design
+  room: at(-0.1, 1.2, -0.2, 21),   // materials & furniture
 };
 
 /** Scroll scale (0..100 of the section). */
@@ -58,22 +58,26 @@ export function cameraFor(rig, w, h) {
   // desktop: the room sits between the left text and the right stage list
   const side = narrow ? 1 : 1 + Math.max(0, (1500 - w) / 1500) * 0.45;
   const k = (1 + (fitMax - 1) * rig.fit) * (1 + (side - 1) * rig.fit);
+  const kk = narrow ? k * 0.82 : k; // phones keep their earlier framing
   let ox = rig.px - rig.tx, oy = rig.py - rig.ty, oz = rig.pz - rig.tz;
   // phones: close-ups crop too hard on a tall screen, so keep a minimum distance
   if (narrow) {
     const d = Math.hypot(ox, oy, oz);
     if (d < NARROW_MIN_D) { const m = NARROW_MIN_D / d; ox *= m; oy *= m; oz *= m; }
   }
-  ox *= k; oy *= k; oz *= k;
+  const z = rig.zoom ?? 1; // scroll dolly: < 1 pushes in, > 1 pulls back
+  ox *= kk * z; oy *= kk * z; oz *= kk * z;
   // narrow screens: drop the room below the caption at the top;
   // desktop: nudge it right, between caption and stage list (wider without the list)
   const dx = w <= 1180 ? 0.15 : 0.07;
+  // Arabic (RTL): text sits on the right and the stage list on the left, so the model shifts the other way
+  const side2 = typeof document !== 'undefined' && document.documentElement.dir === 'rtl' ? -1 : 1;
   return {
     pos: [rig.tx + ox, rig.ty + oy, rig.tz + oz],
     target: [rig.tx, rig.ty, rig.tz],
     fov: rig.fov * (narrow ? 1 + 0.32 * (1 - rig.fit) : 1),
     aspect,
-    offX: narrow ? 0 : -w * dx * rig.fit,
+    offX: narrow ? 0 : -w * dx * rig.fit * side2,
     offY: narrow ? -h * 0.13 * rig.fit : h * 0.02,
   };
 }
