@@ -929,6 +929,9 @@ body:not([data-route="home"]) #scene-canvas { display: none; }
 .tool--m { opacity: .32; }
 .tool--f { opacity: .22; }
 .tool.is-hidden { opacity: 0; transition: none; }
+.backdrop__img { object-fit: cover; object-position: 50% 50%; }
+.backdrop__img.is-opening { clip-path: circle(0% at 50% 58%); transition: clip-path 2.4s cubic-bezier(.65, 0, .35, 1); }
+.backdrop__img.is-opening.is-open { clip-path: circle(80% at 50% 58%); }
 /* three still lights, placed: a key pool under the model, a soft wash over the text, a cool rim at the far edge */
 .backdrop__light { position: absolute; border-radius: 50%; }
 .backdrop__light--key { left: 56%; top: 58%; width: 1300px; height: 900px; margin: -450px 0 0 -650px; background: radial-gradient(ellipse at center, rgba(var(--glow), .14) 0%, rgba(var(--glow), .05) 38%, transparent 68%); }
@@ -1054,12 +1057,19 @@ html[lang='ar'] .brand__sub { font-family: var(--sans); }
   .xp__cap-head { font-size: 18px; margin-bottom: 8px; }
   .xp__cap-desc { font-size: 13.5px; }
   .xp__art img { object-position: 50% 62%; }
-  .xp__pipe { bottom: 22px; width: calc(100% - 2 * var(--pad)); }
+  .xp__pipe { bottom: calc(40px + env(safe-area-inset-bottom, 0px)); width: calc(100% - 2 * var(--pad)); } /* room for the label under the dots */
   .pipe__pt span { display: none; }
-  .pipe__pt.is-active span { display: block; position: absolute; top: 24px; font-size: 11px; }
+  .pipe__pt.is-active span { display: block; position: absolute; top: 20px; font-size: 11px; line-height: 1.2; }
   .pipe__pt { position: relative; }
   .xp__pipe ol li:first-child .pipe__pt.is-active span { left: 0; }
   .xp__pipe ol li:last-child .pipe__pt.is-active span { right: 0; }
+  [dir='rtl'] .xp__pipe ol li:first-child .pipe__pt.is-active span { left: auto; right: 0; }
+  [dir='rtl'] .xp__pipe ol li:last-child .pipe__pt.is-active span { right: auto; left: 0; }
+  /* phones: no live blur or film grain over the moving 3D — these re-render every frame */
+  .nav.is-scrolled { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(10, 9, 9, .94); }
+  body::after { display: none; }
+  [data-reveal] { filter: none !important; }
+  .carousel__nav .round-btn { backdrop-filter: none; }
   .xp__final { top: calc(var(--nav-h) + 14px); bottom: auto; right: var(--pad); }
   .xp__final-title { font-size: clamp(36px, 10.5vw, 48px); margin-bottom: 20px; }
   .xp__loader { position: fixed; left: var(--pad); bottom: 64px; }

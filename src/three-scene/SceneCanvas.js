@@ -142,16 +142,12 @@ export async function createSceneCanvas({ canvas, quality, reducedMotion, onProg
   }
 
   let width = 1, height = 1;
-  // detail: 'motion' renders lighter while scrolling, 'still' sharpens the
-  // settled frame. Effective ratio = adaptive dpr × detail factor.
-  const DETAIL = quality.pinned ? { motion: 1, still: 1 } : { motion: quality.mobile ? 0.8 : 0.8, still: quality.low ? 1 : quality.mobile ? 1.3 : 1.3 };
+  // One fixed render resolution, always: switching resolution when the scroll
+  // starts or stops reallocates the GPU buffers and causes a visible hitch on
+  // phones. The adaptive loop below may still step it down on slow devices.
+  const DETAIL = { motion: 1, still: 1 };
   let detail = 'still';
-  // the settled frame always renders at the device's full quality (adaptive drops
-  // only affect frames while moving), and phones never go soft while scrolling
-  const effDpr = () => {
-    const base = detail === 'still' ? Math.max(dpr, quality.maxDpr) : dpr;
-    return Math.min(quality.dprCap, Math.max(quality.mobile && !quality.low ? 1.5 : 0.7, base * DETAIL[detail]));
-  };
+  const effDpr = () => Math.min(quality.dprCap, Math.max(quality.mobile && !quality.low ? 1.5 : 0.7, dpr));
   function resize(w, h) {
     width = w; height = h;
     const r = effDpr();
@@ -162,7 +158,7 @@ export async function createSceneCanvas({ canvas, quality, reducedMotion, onProg
   }
   /** Switch render detail; returns true if the buffers changed. */
   function setDetail(level) {
-    if (level === detail || quality.capture) return false;
+    if (level === detail || quality.capture || DETAIL.motion === DETAIL.still) return false;
     detail = level;
     resize(width, height);
     return true;
@@ -182,8 +178,8 @@ export async function createSceneCanvas({ canvas, quality, reducedMotion, onProg
       const avg = acc / frames;
       acc = 0; frames = 0;
       let next = dpr;
-      if (avg > 26 && dpr > quality.minDpr) next = Math.max(quality.minDpr, dpr - 0.25);
-      else if (avg < 13 && dpr < quality.maxDpr) next = Math.min(quality.maxDpr, dpr + 0.25);
+      if (avg > (quality.mobile ? 34 : 26) && dpr > quality.minDpr) next = Math.max(quality.minDpr, dpr - 0.25);
+      else if (!quality.mobile && avg < 13 && dpr < quality.maxDpr) next = Math.min(quality.maxDpr, dpr + 0.25);
       if (next !== dpr) { dpr = next; resize(width, height); cooldown = 30; }
     }
   }

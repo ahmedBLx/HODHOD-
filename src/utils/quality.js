@@ -22,7 +22,7 @@ export function detectQuality() {
 
   let dpr, maxDpr, minDpr;
   if (low) { dpr = maxDpr = Math.min(native, 1.5); minDpr = 1; }
-  else if (mobile) { maxDpr = Math.min(native, 2.5); dpr = Math.min(maxDpr, 2.25); minDpr = Math.min(native, 1.25); }
+  else if (mobile) { maxDpr = dpr = Math.min(native, 2.25); minDpr = Math.min(native, 1.5); } // phones: one sharp, fixed resolution
   else { maxDpr = Math.min(Math.max(native, 1.5), 2); dpr = maxDpr; minDpr = 1; }
 
   // ?dpr=1.25 pins the render resolution (filming / testing)

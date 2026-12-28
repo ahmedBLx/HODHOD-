@@ -208,7 +208,7 @@ function compose(layout) {
   svg.setAttribute('viewBox', `0 0 ${layout.w} ${layout.h}`);
   svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
   svg.innerHTML = `<defs>
-      <pattern id="bw-grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40"/></pattern>
+      <pattern id="bw-grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none"/></pattern>
       <radialGradient id="bw-grid-fade" cx="54%" cy="52%" r="62%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
       <mask id="bw-grid-mask"><rect width="${layout.w}" height="${layout.h}" fill="url(#bw-grid-fade)"/></mask>
     </defs><rect class="backdrop__grid" width="${layout.w}" height="${layout.h}" fill="url(#bw-grid)" mask="url(#bw-grid-mask)"/>`;
@@ -224,7 +224,26 @@ function compose(layout) {
   return { svg, groups };
 }
 
-/** Pen-stroke reveal: every stroke draws in order, tool after tool. */
+/**
+ * Bake the finished drawing into one image: the page then composites a single
+ * still picture instead of ~1,000 live vector strokes — smooth on phones.
+ */
+function rasterize(svg, wrap) {
+  svg.querySelectorAll('.tool').forEach((g) => g.setAttribute('opacity', getComputedStyle(g).opacity));
+  const gp = svg.querySelector('#bw-grid path');
+  if (gp) { gp.setAttribute('stroke', 'rgba(207,186,151,0.06)'); gp.setAttribute('fill', 'none'); }
+  svg.setAttribute('fill', 'none');
+  const clone = svg.cloneNode(true);
+  clone.setAttribute('xmlns', NS);
+  clone.removeAttribute('class');
+  const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' }));
+  const img = new Image();
+  img.alt = ''; img.className = 'backdrop__sheet backdrop__img'; img.decoding = 'async';
+  img.src = url;
+  return img.decode().catch(() => {}).then(() => { wrap.appendChild(img); svg.remove(); return img; });
+}
+
+/** Pen-stroke reveal: every stroke draws in order, tool after tool. Returns its length in ms. */
 function sketchIn(groups) {
   groups.forEach((g, gi) => {
     const paths = [...g.querySelectorAll('path')].filter((p) => p.getAttribute('stroke') !== 'none');
@@ -242,6 +261,7 @@ function sketchIn(groups) {
   requestAnimationFrame(() => requestAnimationFrame(() => {
     groups.forEach((g) => g.querySelectorAll('path').forEach((p) => { p.style.strokeDashoffset = '0'; }));
   }));
+  return (0.1 + groups.length * 0.07 + 1.1 + 0.9) * 1000 + 300;
 }
 
 export function initBlueprintBackground() {
@@ -257,27 +277,40 @@ export function initBlueprintBackground() {
   document.body.prepend(wrap);
 
   const tall = () => window.innerWidth / window.innerHeight < 0.9;
-  let mode = null, sheet = null, drawn = false;
+  const phone = () => matchMedia('(max-width: 820px)').matches;
+  let mode = null, sheet = null, drawn = false, img = null;
   const build = () => {
     const m = tall() ? 'tall' : 'wide';
     if (m === mode) return;
     mode = m;
-    sheet?.svg.remove();
+    sheet?.svg.remove(); img?.remove(); img = null;
     sheet = compose(m === 'tall' ? TALL : WIDE);
     wrap.appendChild(sheet.svg);
-    if (!drawn) sheet.groups.forEach((g) => g.classList.add('is-hidden'));
+    if (drawn) rasterize(sheet.svg, wrap).then((i) => { img = i; });
+    else sheet.groups.forEach((g) => g.classList.add('is-hidden'));
   };
   build();
   let rt = 0;
   window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(build, 250); });
 
-  // sketch in on the first scroll (the landing image covers the page before that),
+  // draw in on the first scroll (the landing image covers the page before that),
   // or straight away on other pages / without the 3D
   const go = () => {
     if (drawn) return;
     drawn = true;
     sheet.groups.forEach((g) => g.classList.remove('is-hidden'));
-    if (!reduced) sketchIn(sheet.groups);
+    if (reduced) { rasterize(sheet.svg, wrap).then((i) => { img = i; }); return; }
+    if (phone()) {
+      // phones: bake first, then open the picture from the centre — one cheap layer
+      rasterize(sheet.svg, wrap).then((i) => {
+        img = i; i.classList.add('is-opening');
+        requestAnimationFrame(() => requestAnimationFrame(() => i.classList.add('is-open')));
+      });
+      return;
+    }
+    const ms = sketchIn(sheet.groups);
+    const svgNow = sheet.svg;
+    setTimeout(() => { if (sheet.svg === svgNow) rasterize(svgNow, wrap).then((i) => { img = i; }); }, ms);
   };
   window.addEventListener('scroll', () => { if (window.scrollY > 40) go(); }, { passive: true });
   window.addEventListener('bw:route', (e) => { if (e.detail?.view !== 'home') go(); });

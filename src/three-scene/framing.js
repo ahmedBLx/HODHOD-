@@ -29,6 +29,7 @@ export const CAMERA_STATES = {
   lift: at(-0.2, 2.1, -0.6, 17),      // ceiling: cove light, downlights and the pendant
   room: at(-0.8, 0.85, -0.7, 17.5),    // materials: travertine floor, stone and fluted oak
   furn: at(0.3, 0.7, 0, 16.5),      // furniture: the lounge group
+  final: at(0, 1.3, -0.1, 18.6),     // final look: the whole finished room, close and clear
 };
 
 /** Scroll scale (0..100 of the section). */
@@ -36,7 +37,7 @@ export const HANDOFF = 1.8; // 0..HANDOFF: the landing image dissolves into the 
 export const REWIND = HANDOFF; // the build starts as soon as the image has gone (no teardown)
 export const buildToScroll = (p) => REWIND + p * (100 - REWIND) / 100;
 
-const NARROW_MIN_D = 12;
+const NARROW_MIN_D = 14;
 
 /** The landing composition was rendered from the live scene at this viewport. */
 export const POSTER = { w: 1600, h: 1000 };
@@ -60,7 +61,7 @@ export function cameraFor(rig, w, h) {
   // desktop: the room sits between the left text and the right stage list
   const side = narrow ? 1 : 1 + Math.max(0, (1500 - w) / 1500) * 0.45;
   const k = (1 + (fitMax - 1) * rig.fit) * (1 + (side - 1) * rig.fit);
-  const kk = narrow ? k * 0.74 : k; // phones: a closer crop on the detail
+  const kk = narrow ? k * 0.9 : k;   // phones: the room fits the width with a small margin
   let ox = rig.px - rig.tx, oy = rig.py - rig.ty, oz = rig.pz - rig.tz;
   // phones: close-ups crop too hard on a tall screen, so keep a minimum distance
   if (narrow) {

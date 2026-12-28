@@ -25,7 +25,7 @@ export function createCameraRig() {
     go(S.lift, 39, 43);
     go(S.room, 51, 55);
     go(S.furn, 66, 70);
-    go(S.stack, 83.0, 91.0, 'power2.inOut');
+    go(S.final, 83.0, 91.0, 'power2.inOut');   // last scroll: settle on the whole finished room
 
     // dolly: a strong push-in from the landing view, then inside every stage a
     // slow push onto its key detail, easing back as the camera moves to the next
@@ -38,8 +38,8 @@ export function createCameraRig() {
     z(0.95, 43, 51);   z(1, 51, 55);     // ceiling
     z(0.95, 55, 66);   z(1, 66, 70);     // materials
     z(0.94, 70, 83);                      // furniture
-    z(1.06, 83, 91, 'power2.inOut');     // final: pull out, the whole room
-    z(1, 91, 100);
+    z(1, 83, 91, 'power2.inOut');        // final look: the whole room, held close
+    z(0.97, 91, 100);
   }
 
   function apply(camera, w, h) {
