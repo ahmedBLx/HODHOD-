@@ -409,7 +409,7 @@ body:not([data-route="home"]) #scene-canvas { display: none; }
 .xp.is-final .xp__sticky::before { opacity: .15; }
 /* last scroll: the room is shown alone, then becomes the finale photograph */
 .xp__finale { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; z-index: 0; pointer-events: none; opacity: 0; visibility: hidden; }
-@media (max-aspect-ratio: 1/1) { .xp__finale { object-fit: contain; } }
+/* portrait: full-height crop on the seating group, then a slow pan across the room (JS) */
 .xp__list { transition: opacity .8s var(--ease), visibility .8s; }
 .xp.is-final .xp__list, .xp.is-final .xp__final { opacity: 0; visibility: hidden; }
 

@@ -8,7 +8,7 @@
  */
 import { STAGES, STAGE_LIST } from '../../content/site.js';
 import { renders } from '../../utils/renders.js';
-import { stackRect, POSTER, heroCalibration } from '../../three-scene/framing.js';
+import { stackRect, POSTER, heroCalibration, finaleFocus } from '../../three-scene/framing.js';
 
 
 export function createOverlay() {
@@ -31,10 +31,17 @@ export function createOverlay() {
     if (!finale) return;
     const x = Math.max(0, Math.min(1, (pct - FINALE_AT) / FINALE_LEN));
     const e = x * x * (3 - 2 * x);
-    if (Math.abs(e - lastF) < 0.004) return;
-    lastF = e;
+    // portrait: once the photo has taken over, the rest of the scroll pans across the room
+    const portrait = innerWidth < innerHeight;
+    const x0 = finaleFocus(innerWidth / innerHeight);
+    const t = portrait ? Math.max(0, Math.min(1, (pct - FINALE_AT - FINALE_LEN) / (99.4 - FINALE_AT - FINALE_LEN))) : 0;
+    const pan = x0 + (0.9 - x0) * (t * t * (3 - 2 * t));
+    const key = e * 1000 + pan;
+    if (Math.abs(key - lastF) < 0.002) return;
+    lastF = key;
     finale.style.opacity = e.toFixed(3);
     finale.style.visibility = e > 0.002 ? 'visible' : 'hidden';
+    finale.style.objectPosition = `${(pan * 100).toFixed(2)}% 50%`;
   }
   const img = $('hero-stack');
   if (img) img.src = renders['hero-stack'] || renders['hero-masterpiece'] || '';

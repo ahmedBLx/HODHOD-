@@ -65,9 +65,20 @@ export const heroCalibration = (w, h) => HERO_IMAGES.find((c) => c.w === w && c.
 export const FINALE_ASPECT = 1670 / 942;
 /** Vertical fov that frames the photograph the way CSS shows it:
  *  cover on landscape screens, contain (full width) on portrait ones. */
+/** Portrait screens show a full-height crop of the photo, framed on the
+ *  seating group (0 = left edge, 1 = right edge of the photograph). */
+export const FINALE_FOCUS_PORTRAIT = 0.36;
+export const finaleFocus = (aspect) => (aspect < 1 ? FINALE_FOCUS_PORTRAIT : 0.5);
+/** Horizontal offset (as a fraction of screen height) of that crop from the photo's centre. */
+function focusShift(aspect) {
+  const cw = aspect / FINALE_ASPECT;          // crop width as a fraction of the photo width
+  if (cw >= 1) return 0;
+  return (finaleFocus(aspect) - 0.5) * (1 - cw) * FINALE_ASPECT;
+}
 function photoFov(fov, aspect, ph) {
   if (!ph) return fov;
-  const f = aspect < 1 ? FINALE_ASPECT / aspect : Math.min(1, FINALE_ASPECT / aspect);
+  // the photo is shown as `cover` on every screen
+  const f = Math.min(1, FINALE_ASPECT / aspect);
   const t = Math.tan(fov * Math.PI / 360) * f;
   const out = (Math.atan(t) * 360) / Math.PI;
   return fov + (out - fov) * ph;
@@ -113,7 +124,7 @@ export function cameraFor(rig, w, h) {
     target: [rig.tx, rig.ty, rig.tz],
     fov: photoFov(rig.fov * (narrow ? 1 + 0.32 * (1 - rig.fit) : 1), aspect, ph),
     aspect,
-    offX: (narrow ? 0 : -w * dx * rig.fit * side2 * (1 - c)) + h * (rig.sx ?? 0) * ph * shiftK(rig.fov, aspect),
+    offX: (narrow ? 0 : -w * dx * rig.fit * side2 * (1 - c)) + h * ((rig.sx ?? 0) * shiftK(rig.fov, aspect) + focusShift(aspect)) * ph,
     offY: (narrow ? -h * 0.08 * rig.fit : h * 0.02) * (1 - c) + h * (rig.sy ?? 0) * ph * shiftK(rig.fov, aspect),
   };
 }
