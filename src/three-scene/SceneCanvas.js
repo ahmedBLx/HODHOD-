@@ -20,6 +20,7 @@ import { buildCeiling } from './layers/Ceiling.js';
 import { buildFinishes } from './layers/Finishes.js';
 import { buildFurniture } from './layers/Furniture.js';
 import { buildDecoration } from './layers/Decoration.js';
+import { buildFinale } from './Finale.js';
 import { buildLighting } from './Lighting.js';
 import { buildBlueprint } from './Blueprint.js';
 import { createCameraRig } from './CameraRig.js';
@@ -69,6 +70,7 @@ export async function createSceneCanvas({ canvas, quality, reducedMotion, onProg
   const finishes = buildFinishes(ctx);
   const furniture = buildFurniture(ctx);
   const decoration = buildDecoration(ctx);
+  const finale = buildFinale(root);
   onProgress(0.92);
 
   const lighting = buildLighting(ctx, { pendantPos: ceilingLayer.pendantPos });
@@ -129,6 +131,7 @@ export async function createSceneCanvas({ canvas, quality, reducedMotion, onProg
     finishes.animate(tl);
     furniture.animate(tl);
     decoration.animate(tl);
+    finale.animate(tl);
     lighting.animate(tl);
     frame.animate(tl);
     tl.fromTo(renderer, { toneMappingExposure: 1.0 }, { toneMappingExposure: 1.08, duration: 6 }, 90);

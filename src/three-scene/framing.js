@@ -13,11 +13,18 @@ const EL = 14 * Math.PI / 180;   // above the horizon: looks into the room past 
 /** state from target (x,y,z) + distance, at the fixed hero angle */
 function at(tx, ty, tz, d, fov = 28) {
   return {
-    tx, ty, tz, fov, shift: 1, fit: 1, center: 0,
+    tx, ty, tz, fov, shift: 1, fit: 1, center: 0, photo: 0, sx: 0, sy: 0,
     px: tx + d * Math.sin(AZ) * Math.cos(EL),
     py: ty + d * Math.sin(EL),
     pz: tz + d * Math.cos(AZ) * Math.cos(EL),
   };
+}
+
+/** state from target + distance at a given azimuth/elevation (degrees) */
+function atAE(tx, ty, tz, d, az, el, fov) {
+  const a = az * Math.PI / 180, e = el * Math.PI / 180;
+  return { tx, ty, tz, fov, shift: 1, fit: 1, center: 1, photo: 1,
+    px: tx + d * Math.sin(a) * Math.cos(e), py: ty + d * Math.sin(e), pz: tz + d * Math.cos(a) * Math.cos(e) };
 }
 
 export const CAMERA_STATES = {
@@ -29,8 +36,9 @@ export const CAMERA_STATES = {
   lift: at(-0.2, 2.1, -0.6, 17),      // ceiling: cove light, downlights and the pendant
   room: at(-0.8, 0.85, -0.7, 17.5),    // materials: travertine floor, stone and fluted oak
   furn: at(0.3, 0.7, 0, 16.5),      // furniture: the lounge group
-  // final look: centred and full-width, shown like a photograph (layout offsets off)
-  final: { ...at(0, 1.3, 0, 12.4), center: 1 },
+  // final look: eye level, from the front — lines up with the finale photograph (finale.webp)
+  // solved from the photo's room edges: 27° from the side, level, lens-shifted
+  final: { ...atAE(0.8367, 1.6174, -0.7648, 7, 27.047, 0, 33.786), sx: -0.29953, sy: 0.19388 },
 };
 
 /** Scroll scale (0..100 of the section). */
@@ -53,6 +61,24 @@ const HERO_IMAGES = [
 ];
 export const heroCalibration = (w, h) => HERO_IMAGES.find((c) => c.w === w && c.h === h) || null;
 
+/** Aspect of the finale photograph (finale.webp). */
+export const FINALE_ASPECT = 1670 / 942;
+/** Vertical fov that frames the photograph the way CSS shows it:
+ *  cover on landscape screens, contain (full width) on portrait ones. */
+function photoFov(fov, aspect, ph) {
+  if (!ph) return fov;
+  const f = aspect < 1 ? FINALE_ASPECT / aspect : Math.min(1, FINALE_ASPECT / aspect);
+  const t = Math.tan(fov * Math.PI / 360) * f;
+  const out = (Math.atan(t) * 360) / Math.PI;
+  return fov + (out - fov) * ph;
+}
+
+/** Lens shift is measured on the photograph; scale it to how big the photo is on this screen. */
+function shiftK(fov, aspect) {
+  const t0 = Math.tan(fov * Math.PI / 360);
+  return t0 / Math.tan(photoFov(fov, aspect, 1) * Math.PI / 360);
+}
+
 /** Camera for a rig state on a w×h screen: position, target, fov, view offset. */
 export function cameraFor(rig, w, h) {
   const aspect = w / h;
@@ -65,12 +91,15 @@ export function cameraFor(rig, w, h) {
   // keep the model inside the open middle of the drafting-table backdrop
   const roomy = narrow ? 1.06 : 1.12;
   const k = (1 + (fitMax - 1) * rig.fit) * (1 + (side - 1) * rig.fit * (1 - c)) * (1 + (roomy - 1) * (1 - c));
-  const kk = narrow ? k * 0.9 : k;
+  // photo (finale): the exact viewpoint of the finale photograph — no layout fitting
+  const ph = rig.photo ?? 0;
+  const kk = (narrow ? k * 0.9 : k) * (1 - ph) + ph;
   let ox = rig.px - rig.tx, oy = rig.py - rig.ty, oz = rig.pz - rig.tz;
   // phones: close-ups crop too hard on a tall screen, so keep a minimum distance
   if (narrow) {
     const d = Math.hypot(ox, oy, oz);
-    if (d < NARROW_MIN_D) { const m = NARROW_MIN_D / d; ox *= m; oy *= m; oz *= m; }
+    const minD = NARROW_MIN_D * (1 - ph) + d * ph;
+    if (d < minD) { const m = minD / d; ox *= m; oy *= m; oz *= m; }
   }
   const z = rig.zoom ?? 1; // scroll dolly: < 1 pushes in, > 1 pulls back
   ox *= kk * z; oy *= kk * z; oz *= kk * z;
@@ -82,10 +111,10 @@ export function cameraFor(rig, w, h) {
   return {
     pos: [rig.tx + ox, rig.ty + oy, rig.tz + oz],
     target: [rig.tx, rig.ty, rig.tz],
-    fov: rig.fov * (narrow ? 1 + 0.32 * (1 - rig.fit) : 1),
+    fov: photoFov(rig.fov * (narrow ? 1 + 0.32 * (1 - rig.fit) : 1), aspect, ph),
     aspect,
-    offX: narrow ? 0 : -w * dx * rig.fit * side2 * (1 - c),
-    offY: (narrow ? -h * 0.08 * rig.fit : h * 0.02) * (1 - c),
+    offX: (narrow ? 0 : -w * dx * rig.fit * side2 * (1 - c)) + h * (rig.sx ?? 0) * ph * shiftK(rig.fov, aspect),
+    offY: (narrow ? -h * 0.08 * rig.fit : h * 0.02) * (1 - c) + h * (rig.sy ?? 0) * ph * shiftK(rig.fov, aspect),
   };
 }
 

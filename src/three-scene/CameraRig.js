@@ -39,7 +39,7 @@ export function createCameraRig() {
     z(0.95, 55, 66);   z(1, 66, 70);     // materials
     z(0.94, 70, 83);                      // furniture
     z(1, 83, 91, 'power2.inOut');        // final look: the whole room, held close
-    z(0.97, 91, 100);
+    z(1, 91, 100);                       // hold the pose: the photograph takes over
   }
 
   function apply(camera, w, h) {

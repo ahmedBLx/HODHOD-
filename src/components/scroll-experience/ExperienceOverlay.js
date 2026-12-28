@@ -15,6 +15,27 @@ export function createOverlay() {
   const section = document.getElementById('transformation');
   const $ = (id) => document.getElementById(id);
   const list = $('xp-list'), pipe = $('xp-pipe'), art = $('xp-art');
+
+  // finale: once the camera has settled on the photograph's exact viewpoint,
+  // the 3D hands over to the photograph itself (a quick cross-fade in place)
+  let finale = null;
+  if (art && renders['finale']) {
+    finale = document.createElement('img');
+    finale.className = 'xp__finale'; finale.alt = ''; finale.decoding = 'async';
+    finale.src = renders['finale'];
+    art.after(finale);
+  }
+  let lastF = -1;
+  const FINALE_AT = 93.5, FINALE_LEN = 1.6; // build %: camera is in place from 91
+  function setFinale(pct) {
+    if (!finale) return;
+    const x = Math.max(0, Math.min(1, (pct - FINALE_AT) / FINALE_LEN));
+    const e = x * x * (3 - 2 * x);
+    if (Math.abs(e - lastF) < 0.004) return;
+    lastF = e;
+    finale.style.opacity = e.toFixed(3);
+    finale.style.visibility = e > 0.002 ? 'visible' : 'hidden';
+  }
   const img = $('hero-stack');
   if (img) img.src = renders['hero-stack'] || renders['hero-masterpiece'] || '';
 
@@ -91,6 +112,7 @@ export function createOverlay() {
   function update(pct, sc = pct) {
     if (Math.abs(pct - lastP) < 0.005 && Math.abs(sc - lastS) < 0.005) return;
     lastP = pct; lastS = sc;
+    setFinale(pct);
     let i = STAGES.findIndex((s) => pct < s.end);
     if (i < 0) i = STAGES.length - 1;
     if (i !== current) setStage(i);
@@ -106,7 +128,7 @@ export function createOverlay() {
 
     const s = sc > 0.9; // the intro leaves while the image dissolves
     if (s !== started) { started = s; section.classList.toggle('is-started', s); }
-    const fn = pct > 95.2;
+    const fn = pct > 88;
     if (fn !== final) { final = fn; section.classList.toggle('is-final', fn); }
   }
 

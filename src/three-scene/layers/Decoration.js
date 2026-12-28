@@ -57,11 +57,13 @@ export function buildDecoration(ctx) {
     .forEach(([x, mat, rot]) => {
       const c = rbox(0.46, 0.46, 0.15, 0.07, mat, { x, y: seatTop + 0.22, z: cz });
       c.rotation.set(-0.22, 0, rot);
+      c.name = 'Cushion';
       add(c);
     });
   /* throw over the chaise */
   const thr = rbox(0.75, 0.03, 0.55, 0.012, M.throw, { x: 0.42, y: seatTop + 0.015, z: -0.45 });
   thr.rotation.y = 0.18;
+  thr.name = 'Throw';
   add(thr);
 
   /* coffee-table styling */
@@ -71,15 +73,19 @@ export function buildDecoration(ctx) {
   books.add(boxB(-0.13, 0.12, 0.04, 0.07, -0.085, 0.085, M.book3));
   books.position.set(-1.25, tY, -0.35);
   books.rotation.y = 0.2;
+  books.name = 'TableDecor';
   add(books);
   const vase = lathe([[0, 0], [0.07, 0], [0.1, 0.08], [0.085, 0.2], [0.04, 0.27], [0.045, 0.3], [0, 0.29]], M.ceramic);
   vase.position.set(-0.9, tY, -0.15);
+  vase.name = 'TableDecor';
   add(vase);
   const bowl = lathe([[0, 0], [0.05, 0], [0.13, 0.05], [0.14, 0.06], [0.0, 0.025]], M.ceramicDark);
   bowl.position.set(-1.05, tY, -0.55);
+  bowl.name = 'TableDecor';
   add(bowl);
   const sideVase = lathe([[0, 0], [0.05, 0], [0.07, 0.1], [0.03, 0.22], [0.035, 0.25], [0, 0.24]], M.ceramicDark);
   sideVase.position.set(-0.35, Y + 0.29, 0.35);
+  sideVase.name = 'SideDecor';
   add(sideVase);
 
   /* artwork on the travertine wall + picture light */
@@ -111,8 +117,8 @@ export function buildDecoration(ctx) {
   });
 
   /* plants */
-  add(plant(M, { x: 1.5, z: -1.72, height: 1.55, spread: 0.5, leaves: 620, seed: 3 }));
-  add(plant(M, { x: -2.5, z: 1.95, potR: 0.2, potH: 0.36, height: 1.2, spread: 0.42, leaves: 420, seed: 2 }));
+  add(plant(M, { x: 1.5, z: -1.72, height: 1.55, spread: 0.5, leaves: 620, seed: 3 })).name = 'Plant_Back';
+  add(plant(M, { x: -2.5, z: 1.95, potR: 0.2, potH: 0.36, height: 1.2, spread: 0.42, leaves: 420, seed: 2 })).name = 'Plant_Front';
 
   /* warm accent lights (actual lights live in Lighting.js) */
   function animate(tl) {

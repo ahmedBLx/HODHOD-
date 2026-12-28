@@ -55,6 +55,7 @@ export function buildFurniture(ctx) {
   armL.add(rbox(0.2, 0.62, depth, 0.07, M.linen, { x: sx0 + 0.1, y: Y + 0.31, z: (zb + zf) / 2 }));
   const armR = new THREE.Group();
   armR.add(rbox(0.2, 0.62, depth + 0.95, 0.07, M.linen, { x: sx3 - 0.1, y: Y + 0.31, z: (zb + zf + 0.95) / 2 }));
+  armL.name = armR.name = 'SofaArm';
   furniture.add(armL, armR);
   sofa.push(armL, armR);
   pieces.sofa = sofa;
@@ -66,6 +67,7 @@ export function buildFurniture(ctx) {
   const side = new THREE.Group();
   side.add(cyl(0.3, 0.3, 0.035, M.travertine, { x: -0.35, y: Y + 0.27, z: 0.35, seg: 48 }));
   side.add(cyl(0.05, 0.07, 0.25, M.brass, { x: -0.35, y: Y + 0.125, z: 0.35, seg: 24 }));
+  tableBase.name = 'Table_Base'; tableTop.name = 'Table_Top'; side.name = 'Table_Side';
   furniture.add(tableBase, tableTop, side);
   pieces.table = { base: tableBase, top: tableTop, side };
 
@@ -86,6 +88,7 @@ export function buildFurniture(ctx) {
   const face = (x, z) => Math.atan2(tableX - x, tableZ - z);
   const chairA = chair(M.boucle, -2.1, 0.95, face(-2.1, 0.95));
   const chairB = chair(M.leather, -0.6, 1.4, face(-0.6, 1.4));
+  chairA.name = 'Chair_Boucle'; chairB.name = 'Chair_Leather';
   pieces.chairs = [chairA, chairB];
 
   /* ---------- media wall on the left wall ---------- */
@@ -100,7 +103,9 @@ export function buildFurniture(ctx) {
   }
   // backdrop panel + screen
   media.add(boxB(mx, mx + 0.03, 0.56, 2.65, -1.85, -0.35, M.oakDark));
-  media.add(boxB(mx + 0.03, mx + 0.075, 1.0, 1.82, -1.82, -0.38, M.screen));
+  const screen = boxB(mx + 0.03, mx + 0.075, 1.0, 1.82, -1.82, -0.38, M.screen);
+  screen.name = 'TV_Screen';
+  media.add(screen);
   // niches with shelves + LED strips
   const shelves = new THREE.Group();
   const niche = (z0, z1) => {

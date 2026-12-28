@@ -174,6 +174,8 @@ export function buildCeiling(ctx) {
     tl.fromTo(pendant.position, { y: PY + 0.9 }, { y: PY, duration: 1.8, ease: 'power3.out' }, 47.2);
     tl.fromTo(M.led, { emissiveIntensity: 0 }, { emissiveIntensity: 3.2, duration: 2.6, ease: 'power1.inOut' }, 48.3);
     tl.fromTo(M.downlight, { emissiveIntensity: 0 }, { emissiveIntensity: 4, duration: 2.2, ease: 'power1.inOut' }, 48.6);
+    // final look: the cutaway closes — the whole ceiling, as in the finale photograph
+    tl.to(cut, { constant: 40, duration: 0.01, ease: 'none' }, 88);
 
     // ----- stage 7: exploded view closes, cutaway opens for the interior shot
   }
