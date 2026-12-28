@@ -27,7 +27,7 @@ import { createCameraRig } from './CameraRig.js';
 const named = (name) => { const g = new THREE.Group(); g.name = name; return g; };
 
 export async function createSceneCanvas({ canvas, quality, reducedMotion, onProgress = () => {} }) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !!quality.alphaCapture, alpha: !!quality.alphaCapture, powerPreference: 'high-performance', preserveDrawingBuffer: !!quality.capture });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !!quality.alphaCapture, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!quality.capture });
   let dpr = quality.dpr;
   renderer.setPixelRatio(dpr);
   quality.aniso = Math.min(16, renderer.capabilities.getMaxAnisotropy());
@@ -39,8 +39,9 @@ export async function createSceneCanvas({ canvas, quality, reducedMotion, onProg
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
   const scene = new THREE.Scene();
-  scene.background = quality.alphaCapture ? null : backgroundTexture();
-  if (quality.alphaCapture) renderer.setClearColor(0x000000, 0);
+  // transparent: the drawn blueprint backdrop and its lights live behind the canvas (BlueprintBackground)
+  scene.background = null;
+  renderer.setClearColor(0x000000, 0);
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
   scene.environment = envRT.texture;
@@ -145,7 +146,12 @@ export async function createSceneCanvas({ canvas, quality, reducedMotion, onProg
   // settled frame. Effective ratio = adaptive dpr × detail factor.
   const DETAIL = quality.pinned ? { motion: 1, still: 1 } : { motion: quality.mobile ? 0.8 : 0.8, still: quality.low ? 1 : quality.mobile ? 1.3 : 1.3 };
   let detail = 'still';
-  const effDpr = () => Math.min(quality.dprCap, Math.max(0.7, dpr * DETAIL[detail]));
+  // the settled frame always renders at the device's full quality (adaptive drops
+  // only affect frames while moving), and phones never go soft while scrolling
+  const effDpr = () => {
+    const base = detail === 'still' ? Math.max(dpr, quality.maxDpr) : dpr;
+    return Math.min(quality.dprCap, Math.max(quality.mobile && !quality.low ? 1.5 : 0.7, base * DETAIL[detail]));
+  };
   function resize(w, h) {
     width = w; height = h;
     const r = effDpr();
@@ -245,40 +251,6 @@ function buildPlinthHalo() {
   disc.position.y = -0.22;
   g.add(disc);
   return g;
-}
-
-/** Warm obsidian-espresso studio backdrop with subtle architectural pillars & golden aura. */
-function backgroundTexture() {
-  const c = document.createElement('canvas');
-  c.width = 1024; c.height = 640;
-  const x = c.getContext('2d');
-  const g = x.createRadialGradient(540, 310, 20, 520, 320, 680);
-  g.addColorStop(0, '#1d1b19');
-  g.addColorStop(0.45, '#111010');
-  g.addColorStop(1, '#0a0909');
-  x.fillStyle = g;
-  x.fillRect(0, 0, 1024, 640);
-
-  // subtle moody architectural pillar bands in deep shadow
-  [[190, 62, 0.045], [750, 74, 0.04], [890, 54, 0.025]].forEach(([px, pw, a]) => {
-    const pg = x.createLinearGradient(px, 0, px + pw, 0);
-    pg.addColorStop(0, `rgba(210, 192, 160, ${a})`);
-    pg.addColorStop(0.25, 'rgba(17, 16, 15, 0.35)');
-    pg.addColorStop(1, 'rgba(7, 7, 6, 0.55)');
-    x.fillStyle = pg;
-    x.fillRect(px, 0, pw, 640);
-  });
-
-  // fine mineral grain to avoid gradient banding
-  const img = x.getImageData(0, 0, 1024, 640);
-  for (let i = 0; i < img.data.length; i += 4) {
-    const n = (Math.random() - 0.5) * 3.2;
-    img.data[i] += n; img.data[i + 1] += n; img.data[i + 2] += n;
-  }
-  x.putImageData(img, 0, 0);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
 }
 
 /** Thin gold frame around the whole stack (corner verticals + level outlines). */

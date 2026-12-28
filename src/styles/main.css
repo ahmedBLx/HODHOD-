@@ -35,7 +35,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; background: var(--bg); }
 body {
-  margin: 0; background: var(--bg); color: var(--ivory);
+  margin: 0; background: transparent; color: var(--ivory); /* the fixed blueprint backdrop sits behind */
   font: 400 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden;
 }
 /* subtle mineral film grain across dark obsidian surfaces */
@@ -895,6 +895,55 @@ body:not([data-route="home"]) #scene-canvas { display: none; }
 .nav { transition: transform .6s var(--ease), height .5s var(--ease), background .5s var(--ease), box-shadow .5s; }
 .nav.is-tucked { transform: translateY(-110%); }
 
+/* philosophy icons with a life of their own: the bulb switches on and off, the hands shake */
+.philo__icon { position: relative; }
+.philo__icon--bulb::before {
+  content: ''; position: absolute; inset: -14px; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle, rgba(255, 226, 160, .55) 0%, rgba(var(--glow), .18) 38%, transparent 70%);
+  animation: bulbGlow 4.2s ease-in-out infinite;
+}
+.philo__icon--bulb svg { animation: bulbInk 4.2s ease-in-out infinite; }
+@keyframes bulbGlow { 0%, 34% { opacity: 0; } 38% { opacity: .9; } 41% { opacity: .15; } 45%, 82% { opacity: 1; } 90%, 100% { opacity: 0; } }
+@keyframes bulbInk { 0%, 34% { color: var(--champagne); } 38% { color: #ffe7b0; } 41% { color: var(--champagne); } 45%, 82% { color: #fff0cc; } 90%, 100% { color: var(--champagne); } }
+.philo__icon--hands svg { transform-origin: 50% 60%; animation: shake 3.2s cubic-bezier(.36, .07, .19, .97) infinite; }
+@keyframes shake {
+  0%, 55%, 100% { transform: none; }
+  62% { transform: translateY(-2px) rotate(-7deg); }
+  69% { transform: translateY(2px) rotate(5deg); }
+  76% { transform: translateY(-2px) rotate(-6deg); }
+  83% { transform: translateY(1px) rotate(3deg); }
+  90% { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .philo__icon--bulb::before, .philo__icon--bulb svg, .philo__icon--hands svg { animation: none; } }
+
+/* 13 ─ fixed blueprint backdrop (BlueprintBackground.js) ------------------ */
+.backdrop {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; contain: strict;
+  background: radial-gradient(ellipse 85% 75% at 54% 52%, #171615 0%, #0e0d0c 52%, #090808 100%);
+}
+.backdrop__sheet { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; }
+#bw-grid path { fill: none; stroke: rgba(var(--glow), .06); vector-effect: non-scaling-stroke; }
+/* hand-drawn tools: three depths of ink, all still */
+.tool { transition: opacity .6s; }
+.tool--n { opacity: .44; }
+.tool--m { opacity: .32; }
+.tool--f { opacity: .22; }
+.tool.is-hidden { opacity: 0; transition: none; }
+/* three still lights, placed: a key pool under the model, a soft wash over the text, a cool rim at the far edge */
+.backdrop__light { position: absolute; border-radius: 50%; }
+.backdrop__light--key { left: 56%; top: 58%; width: 1300px; height: 900px; margin: -450px 0 0 -650px; background: radial-gradient(ellipse at center, rgba(var(--glow), .14) 0%, rgba(var(--glow), .05) 38%, transparent 68%); }
+.backdrop__light--wash { left: -12%; top: -30%; width: 1100px; height: 900px; background: radial-gradient(ellipse at center, rgba(242, 240, 236, .045), transparent 65%); }
+.backdrop__light--rim { right: -14%; top: 8%; width: 900px; height: 900px; background: radial-gradient(ellipse at center, rgba(178, 188, 206, .035), transparent 62%); }
+[dir='rtl'] .backdrop__light--key { left: 44%; }
+[dir='rtl'] .backdrop__light--wash { left: auto; right: -12%; }
+[dir='rtl'] .backdrop__light--rim { right: auto; left: -14%; }
+@media (max-width: 820px) {
+  .backdrop__light--key { left: 50%; top: 64%; width: 900px; height: 700px; margin: -350px 0 0 -450px; }
+  .backdrop__sheet .tool--f { opacity: .34; }
+  .backdrop__sheet .tool--m { opacity: .46; }
+  .backdrop__sheet .tool--n { opacity: .56; }
+}
+
 /* 12 ─ language switch + Arabic (RTL) ------------------------------------ */
 .i18n-pending body { visibility: hidden; }
 .lang-switch {
@@ -992,7 +1041,7 @@ html[lang='ar'] .brand__sub { font-family: var(--sans); }
   .brand__word { font-size: 20px; }
   .xp { height: 1000vh; }
   .xp__sticky::before {
-    background: linear-gradient(180deg, rgba(9, 8, 8, .92) 0%, rgba(9, 8, 8, .62) 34%, rgba(9, 8, 8, .15) 56%, rgba(9, 8, 8, .88) 100%);
+    background: linear-gradient(180deg, rgba(9, 8, 8, .86) 0%, rgba(9, 8, 8, .42) 30%, rgba(9, 8, 8, .06) 52%, rgba(9, 8, 8, .4) 100%);
   }
   .xp__left { left: var(--pad); right: var(--pad); top: calc(var(--nav-h) + 14px); transform: none; width: auto; }
   .xp__h1 { font-size: clamp(44px, 12.5vw, 60px); margin-bottom: 14px; }

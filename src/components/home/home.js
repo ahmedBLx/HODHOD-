@@ -17,7 +17,7 @@ export function initHome() {
   /* philosophy */
   const ph = document.getElementById('philo-items');
   if (ph) {
-    ph.innerHTML = PHILOSOPHY.map((p) => `<li data-reveal><span class="philo__icon"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#i-${p.icon}"/></svg></span><b>${p.title}</b></li>`).join('');
+    ph.innerHTML = PHILOSOPHY.map((p) => `<li data-reveal><span class="philo__icon philo__icon--${p.icon}"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#i-${p.icon}"/></svg></span><b>${p.title}</b></li>`).join('');
   }
   const philoImg = document.getElementById('philo-img');
   if (philoImg && renders['philo-slabs']) {

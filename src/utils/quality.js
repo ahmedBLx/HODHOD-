@@ -35,9 +35,10 @@ export function detectQuality() {
     low,
     capture: params.has('capture'),
     alphaCapture: params.has('alpha'),
-    // desktop: 2K surface textures and a 4K sun shadow; phones keep 1K (memory)
-    texSize: low ? 512 : mobile ? 1024 : 2048,
-    brickSize: low ? 512 : mobile ? 1024 : 2048,
+    // desktop: 2K surface textures and a 4K sun shadow
+    // phones: 1.5K on the surfaces the camera moves close to (brick, concrete, stone)
+    texSize: low ? 512 : mobile ? 1536 : 2048,
+    brickSize: low ? 512 : mobile ? 1536 : 2048,
     shadows: !low,
     shadowSize: low ? 1024 : mobile ? 2048 : 4096,
     msaa: low ? 2 : 4,

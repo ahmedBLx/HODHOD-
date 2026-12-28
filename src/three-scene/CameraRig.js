@@ -20,28 +20,25 @@ export function createCameraRig() {
     const go = (state, from, to, ease = 'power2.inOut') => tl.to(rig, { ...state, duration: b(to) - b(from), ease }, b(from));
     // from the hero framing the camera eases in to the slab as the first layer goes down
     tl.fromTo(rig, { ...S.stack }, { ...S.base, duration: 5.4, ease: 'power2.inOut', immediateRender: true }, 0.6);
-    go(S.mep, 12.2, 16.5);
-    go(S.wall, 24.8, 28.4);
-    go(S.lift, 35.6, 39.6);
-    go(S.stack, 41.0, 46.0);
-    go(S.room, 51.0, 55.5);
+    go(S.mep, 11, 15);
+    go(S.wall, 24, 28);
+    go(S.lift, 39, 43);
+    go(S.room, 51, 55);
+    go(S.furn, 66, 70);
     go(S.stack, 83.0, 91.0, 'power2.inOut');
 
-    // dolly: a strong push-in from the landing view onto the slab, then a slow
-    // push toward the detail inside every stage, easing back as the next stage
-    // takes over, and a pull-out that reveals the whole room at the end
+    // dolly: a strong push-in from the landing view, then inside every stage a
+    // slow push onto its key detail, easing back as the camera moves to the next
+    // one, and a pull-out that reveals the whole room at the end
     tl.fromTo(rig, { zoom: 1.32 }, { zoom: 1.0, duration: b(6) - 0.4, ease: 'power3.inOut', immediateRender: true }, 0.4);
     const z = (to, from, until, ease = 'sine.inOut') => tl.to(rig, { zoom: to, duration: b(until) - b(from), ease }, b(from));
-    z(0.95, 6, 12.2);       // structure: in toward the slab and the rising walls
-    z(1, 12.2, 16.5);
-    z(0.95, 16.5, 24.8);    // engineering: in on the services
-    z(1, 24.8, 28.4);
-    z(0.95, 28.4, 35.6);     // wall preparation
-    z(1, 35.6, 39.6);
-    z(0.96, 41, 46);        // ceiling
-    z(1, 46, 51);
-    z(0.95, 55.5, 83);      // materials + furniture: a long, slow push into the room
-    z(1.06, 83, 91, 'power2.inOut'); // final: pull out, the whole room
+    z(0.95, 6, 11);    z(1, 11, 15);     // structure
+    z(0.95, 15, 24);   z(1, 24, 28);     // engineering
+    z(0.95, 28, 39);   z(1, 39, 43);     // wall preparation
+    z(0.95, 43, 51);   z(1, 51, 55);     // ceiling
+    z(0.95, 55, 66);   z(1, 66, 70);     // materials
+    z(0.94, 70, 83);                      // furniture
+    z(1.06, 83, 91, 'power2.inOut');     // final: pull out, the whole room
     z(1, 91, 100);
   }
 

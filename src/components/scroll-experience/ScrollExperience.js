@@ -69,6 +69,13 @@ export async function initExperience({ overlay, onProgress }) {
     trigger: section, start: 'top bottom', end: 'bottom top',
     onToggle: (self) => { visible = self.isActive; canvas.style.visibility = visible ? 'visible' : 'hidden'; touch(); },
   });
+  // the canvas is fixed to the viewport: once the pinned section releases, carry
+  // it up with the page so the finished room leaves together with its section
+  ScrollTrigger.create({
+    trigger: section, start: 'bottom bottom', end: 'bottom top',
+    onUpdate: (self) => { canvas.style.transform = self.progress > 0 ? `translate3d(0, ${(-self.progress * window.innerHeight).toFixed(1)}px, 0)` : ''; },
+    onLeaveBack: () => { canvas.style.transform = ''; },
+  });
 
   window.addEventListener('bw:refreshed', (e) => {
     if (e.detail.view !== 'home') return;
