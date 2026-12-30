@@ -27,6 +27,15 @@ export function createOverlay() {
     finale.src = renders['finale'];
     (gallery || art).after(finale);
   }
+  // hydrate unified finale mood board ultra-HD WebP visuals
+  section?.querySelectorAll('img[data-mb]').forEach((el) => {
+    const src = renders[el.dataset.mb];
+    if (src) el.src = src;
+  });
+  const palEl = $('gal-palette');
+  if (palEl && renders['tex-travertine']) {
+    palEl.style.setProperty('--dot-stone', `url(${renders['tex-travertine']})`);
+  }
   const canvasEl = document.getElementById('scene-canvas');
   let lastF = -1, rect = null;
   const FINALE_AT = 93.5, FINALE_LEN = 1.6; // build %: camera is in place from 91
@@ -54,6 +63,8 @@ export function createOverlay() {
       gallery.style.setProperty('--st', `${rect.t.toFixed(0)}px`);
       galUi.style.setProperty('--sb', `${(rect.t + rect.h).toFixed(0)}px`);
       galUi.style.setProperty('--st', `${rect.t.toFixed(0)}px`);
+      galUi.style.setProperty('--sw', `${rect.w.toFixed(0)}px`);
+      galUi.style.setProperty('--sl', `${rect.l.toFixed(0)}px`);
       finale.style.left = `${rect.l}px`; finale.style.top = `${rect.t}px`;
       finale.style.width = `${rect.w}px`; finale.style.height = `${rect.h}px`;
     }
