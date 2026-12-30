@@ -71,6 +71,8 @@ export function createOverlay() {
     galUi.classList.toggle('is-on', t > 0.82);
   }
   const img = $('hero-stack');
+  const mobSource = $('hero-stack-mobile');
+  if (mobSource && renders['hero-stack-mobile']) mobSource.srcset = renders['hero-stack-mobile'];
   if (img) img.src = renders['hero-stack'] || renders['hero-masterpiece'] || '';
 
   // Place the landing image with the same camera math as the live 3D, so the
