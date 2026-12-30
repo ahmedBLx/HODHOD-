@@ -10,7 +10,20 @@ export function initHome() {
   /* philosophy */
   const ph = document.getElementById('philo-items');
   if (ph) {
-    ph.innerHTML = PHILOSOPHY.map((p) => `<li data-reveal><span class="philo__icon philo__icon--${p.icon}"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#i-${p.icon}"/></svg></span><b>${p.title}</b></li>`).join('');
+    ph.innerHTML = PHILOSOPHY.map((p, i) => `
+      <li class="${i === 0 ? 'is-lit' : ''}" data-reveal>
+        <div class="philo__top">
+          <span class="philo__icon philo__icon--${p.icon}"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#i-${p.icon}"/></svg></span>
+          <span class="philo__num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
+        </div>
+        <b>${p.title}</b>
+        <small class="philo__sub">${p.sub || ''}</small>
+      </li>`).join('');
+  }
+  const sigDots = document.getElementById('philo-sig-dots');
+  if (sigDots) {
+    sigDots.innerHTML = ['mb-travertine', 'mb-walnut', 'mb-boucle', 'mb-leather']
+      .map((k) => renders[k] ? `<i style="background-image:url(${renders[k]})"></i>` : '').join('');
   }
   const philoImg = document.getElementById('philo-img');
   if (philoImg && renders['philo-slabs']) {
@@ -38,19 +51,36 @@ export function initHome() {
         return `<button type="button" class="fx__chip${c.key === pick ? ' is-on' : ''}" data-key="${c.key}" aria-pressed="${c.key === pick}">${c.label}<sup>${n}</sup></button>`;
       }).join('');
     };
+    const countEl = document.getElementById('car-count');
+    const progEl = document.getElementById('car-prog');
+    let curTotal = FEATURED.length;
+    const syncProg = () => {
+      if (!countEl || !progEl) return;
+      const cards = track.querySelectorAll('.card:not(.card--soon)');
+      curTotal = cards.length;
+      if (!curTotal) { countEl.textContent = '00 / 00'; progEl.style.width = '0%'; return; }
+      const max = Math.max(1, track.scrollWidth - track.clientWidth);
+      const ratio = Math.max(0, Math.min(1, Math.abs(track.scrollLeft) / max));
+      const idx = Math.min(curTotal, Math.round(ratio * (curTotal - 1)) + 1);
+      countEl.textContent = `${String(idx).padStart(2, '0')} / ${String(curTotal).padStart(2, '0')}`;
+      progEl.style.width = `${Math.max(100 / curTotal, (idx / curTotal) * 100).toFixed(1)}%`;
+    };
+    const cardHTML = (p, i, total) => `
+      <figure class="card">
+        <img src="${renders[p.img] || ''}" alt="${p.title} — luxury interior design" loading="lazy">
+        <i class="card__tags"><em>${label('style', p.style)}</em><em>${label('space', p.space)}</em></i>
+        <span class="card__idx" aria-hidden="true">${String(i + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}</span>
+        <figcaption><div><b>${p.title}</b><span>${p.meta}</span></div><a class="card__go" href="#projects" aria-label="${p.title}">↗</a></figcaption>
+      </figure>`;
     const renderCards = () => {
       const list = pick === 'all' ? FEATURED : FEATURED.filter((p) => p[mode] === pick);
       track.classList.add('is-swapping');
       setTimeout(() => {
-        track.innerHTML = list.length ? list.map((p) => `
-      <figure class="card">
-        <img src="${renders[p.img] || ''}" alt="${p.title} — luxury interior design" loading="lazy">
-        <i class="card__tags"><em>${label('style', p.style)}</em><em>${label('space', p.space)}</em></i>
-        <figcaption><b>${p.title}</b><span>${p.meta}</span></figcaption>
-      </figure>`).join('') : `
+        track.innerHTML = list.length ? list.map((p, i) => cardHTML(p, i, list.length)).join('') : `
       <div class="card card--soon"><b>Designs coming soon</b><span>We’re preparing studies for this category.</span><a class="link-arrow" href="#start">Plan yours with us <span>↗</span></a></div>`;
         track.scrollLeft = 0;
         track.classList.remove('is-swapping');
+        syncProg();
       }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 220);
     };
     const tabs = [...document.querySelectorAll('.fx__tab')];
@@ -67,12 +97,10 @@ export function initHome() {
       pick = b.dataset.key; renderChips(); renderCards();
     });
     renderChips();
-    track.innerHTML = FEATURED.map((p) => `
-      <figure class="card">
-        <img src="${renders[p.img] || ''}" alt="${p.title} — luxury interior design" loading="lazy">
-        <i class="card__tags"><em>${label('style', p.style)}</em><em>${label('space', p.space)}</em></i>
-        <figcaption><b>${p.title}</b><span>${p.meta}</span></figcaption>
-      </figure>`).join('');
+    track.innerHTML = FEATURED.map((p, i) => cardHTML(p, i, FEATURED.length)).join('');
+    syncProg();
+    let pRaf = 0;
+    track.addEventListener('scroll', () => { cancelAnimationFrame(pRaf); pRaf = requestAnimationFrame(syncProg); }, { passive: true });
     const step = (dir) => {
       const card = track.querySelector('.card');
       const w = card ? card.getBoundingClientRect().width + 18 : 320;

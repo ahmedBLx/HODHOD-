@@ -165,10 +165,10 @@ export const STAGE_LIST = [
 ];
 
 export const PHILOSOPHY = [
-  { icon: 'bulb', title: 'Innovative Designs' },
-  { icon: 'diamond', title: 'Premium Quality' },
-  { icon: 'clock', title: 'On-Time Delivery' },
-  { icon: 'hands', title: 'Client-Centric Approach' },
+  { icon: 'bulb', title: 'Innovative Designs', sub: 'Architectural concepts tailored to your light & flow.' },
+  { icon: 'diamond', title: 'Premium Quality', sub: 'Honest stone, smoked oak, natural textiles & brass.' },
+  { icon: 'clock', title: 'On-Time Delivery', sub: 'Coordinated across all 7 layers from shell to keys.' },
+  { icon: 'hands', title: 'Client-Centric Approach', sub: 'Every detail shaped around the way you actually live.' },
 ];
 
 /** Social links — add your real profile URLs. Empty links are hidden. */

@@ -230,31 +230,37 @@
     </section>
 
     <section class="marquee" id="marquee" aria-label="Beyond Walls — crafted interiors, from brick to keys">
-      <i class="mq__orn" aria-hidden="true"></i><i class="mq__rule" aria-hidden="true"></i>
       <div class="mq__row mq__row--main" data-dir="1" aria-hidden="true"><div class="mq__track"></div></div>
-      <i class="mq__rule" aria-hidden="true"></i>
-      <div class="mq__row mq__row--sub" data-dir="-1" aria-hidden="true"><div class="mq__track"></div></div>
-      <i class="mq__orn" aria-hidden="true"></i>
     </section>
 
     <section class="philo" aria-labelledby="philo-title">
       <div class="container philo__grid">
         <div class="philo__intro" data-reveal>
-          <h2 id="philo-title">Our Design<br>Philosophy</h2>
+          <p class="eyebrow philo__eye"><span>Beyond Walls · Ethos</span><i aria-hidden="true"></i></p>
+          <h2 id="philo-title">Our Design<br><em>Philosophy</em></h2>
           <p>We see beyond the walls,<br>to create spaces that inspire.</p>
           <a class="link-arrow" href="#about">Learn More <span>↗</span></a>
         </div>
+        <p class="philo__pillars-lbl">Four Studio Pillars</p>
         <ul class="philo__items" id="philo-items"></ul>
         <div class="philo__art" aria-hidden="true"><img id="philo-img" alt="" loading="lazy" /></div>
+        <a class="philo__sig" href="#process" id="philo-sig">
+          <span class="philo__sig-left"><span class="philo__sig-dots" id="philo-sig-dots" aria-hidden="true"></span><small>Curated Material Library</small></span>
+          <b>7 Layers →</b>
+        </a>
       </div>
     </section>
 
     <section class="featured" aria-labelledby="featured-title">
       <div class="container featured__grid">
         <div class="featured__intro" data-reveal>
-          <h2 id="featured-title" class="neon" data-no-i18n><span class="neon__a">Featured</span> <span class="neon__b">Projects</span></h2>
+          <p class="eyebrow featured__eye">Curated Portfolio · Signature Studies</p>
+          <div class="featured__head-row">
+            <h2 id="featured-title" class="neon" data-no-i18n><span class="neon__a">Featured</span> <span class="neon__b">Projects</span></h2>
+            <a class="featured__pill" href="#projects">View All <span>↗</span></a>
+          </div>
           <p>Explore our signature designs and transformations.</p>
-          <a class="link-arrow" href="#projects">View All Projects <span>↗</span></a>
+          <a class="link-arrow featured__all" href="#projects">View All Projects <span>↗</span></a>
         </div>
         <div class="carousel">
           <div class="fx" id="fx">
@@ -267,8 +273,14 @@
           </div>
           <div class="carousel__track" id="carousel" tabindex="0" aria-label="Featured projects"></div>
           <div class="carousel__nav">
-            <button type="button" class="round-btn" id="car-prev" aria-label="Previous project">‹</button>
-            <button type="button" class="round-btn" id="car-next" aria-label="Next project">›</button>
+            <div class="carousel__prog-wrap" aria-hidden="true">
+              <span class="carousel__count" id="car-count">01 / 05</span>
+              <span class="carousel__prog"><i id="car-prog"></i></span>
+            </div>
+            <div class="carousel__btns">
+              <button type="button" class="round-btn" id="car-prev" aria-label="Previous project">‹</button>
+              <button type="button" class="round-btn" id="car-next" aria-label="Next project">›</button>
+            </div>
           </div>
         </div>
       </div>

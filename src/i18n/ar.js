@@ -137,6 +137,16 @@ export const AR = {
   'Final Reveal': 'الشكل النهائي',
 
   /* philosophy + featured */
+  'Beyond Walls · Ethos': 'Beyond Walls · المنهج',
+  'Four Studio Pillars': 'أربعة مبادئ للاستوديو',
+  'Architectural concepts tailored to your light & flow.': 'تصورات معمارية مصممة حول الإضاءة والحركة في مساحتك.',
+  'Honest stone, smoked oak, natural textiles & brass.': 'حجر طبيعي، وبلوط مدخّن، وأقمشة طبيعية، ونحاس.',
+  'Coordinated across all 7 layers from shell to keys.': 'تنسيق كامل عبر الطبقات السبع من الهيكل حتى التسليم.',
+  'Every detail shaped around the way you actually live.': 'كل تفصيلة مصممة حول أسلوب حياتك اليومي الفعلي.',
+  'Curated Material Library': 'مكتبة الخامات المختارة',
+  '7 Layers →': 'الطبقات السبع ←',
+  'Curated Portfolio · Signature Studies': 'معرض مختار · دراسات مميزة',
+  'View All': 'عرض الكل',
   'Our Design': 'فلسفتنا',
   'Philosophy': 'في التصميم',
   'We see beyond the walls,': 'نرى ما وراء الجدران،',
