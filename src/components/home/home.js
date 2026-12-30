@@ -2,16 +2,9 @@
  * Home page sections below the transformation + global footer behaviour:
  * philosophy band, featured-projects carousel, newsletter, social links.
  */
-import { PHILOSOPHY, SOCIAL, NEWSLETTER } from '../../content/site.js';
+import { PHILOSOPHY, SOCIAL, NEWSLETTER, FEATURED, FEATURED_STYLES, FEATURED_SPACES } from '../../content/site.js';
 import { renders } from '../../utils/renders.js';
 
-const FEATURED = [
-  { img: 'featured-1', title: 'The Obsidian Pavilion', meta: 'Signature Study · Living & Double Height' },
-  { img: 'featured-2', title: 'Calacatta Evening Lounge', meta: 'Signature Study · Stone, Oak & Brass' },
-  { img: 'featured-3', title: 'Linear Dining Suite', meta: 'Signature Study · Cove Light & Marble' },
-  { img: 'study-living', title: 'Travertine Living Room', meta: '3D Model Study · Final Layer' },
-  { img: 'study-exploded', title: 'Exploded Axonometric', meta: '3D Model Study · All Seven Layers' },
-];
 
 export function initHome() {
   /* philosophy */
@@ -31,9 +24,53 @@ export function initHome() {
   /* carousel (native scroll-snap + buttons + keys) */
   const track = document.getElementById('carousel');
   if (track) {
+    const ar = document.documentElement.lang === 'ar';
+    // neon title: the words get their own flicker rhythm (set here so Arabic keeps its word order)
+    const neon = document.getElementById('featured-title');
+    if (neon && ar) neon.innerHTML = '<span class="neon__a">مشاريع</span> <span class="neon__b">مختارة</span>';
+    const lists = { style: FEATURED_STYLES, space: FEATURED_SPACES };
+    const label = (mode, key) => (lists[mode].find((x) => x.key === key) || {}).label || '';
+    let mode = 'style', pick = 'all';
+    const chips = document.getElementById('fx-chips');
+    const renderChips = () => {
+      chips.innerHTML = [{ key: 'all', label: 'All' }, ...lists[mode]].map((c) => {
+        const n = c.key === 'all' ? FEATURED.length : FEATURED.filter((p) => p[mode] === c.key).length;
+        return `<button type="button" class="fx__chip${c.key === pick ? ' is-on' : ''}" data-key="${c.key}" aria-pressed="${c.key === pick}">${c.label}<sup>${n}</sup></button>`;
+      }).join('');
+    };
+    const renderCards = () => {
+      const list = pick === 'all' ? FEATURED : FEATURED.filter((p) => p[mode] === pick);
+      track.classList.add('is-swapping');
+      setTimeout(() => {
+        track.innerHTML = list.length ? list.map((p) => `
+      <figure class="card">
+        <img src="${renders[p.img] || ''}" alt="${p.title} — luxury interior design" loading="lazy">
+        <i class="card__tags"><em>${label('style', p.style)}</em><em>${label('space', p.space)}</em></i>
+        <figcaption><b>${p.title}</b><span>${p.meta}</span></figcaption>
+      </figure>`).join('') : `
+      <div class="card card--soon"><b>Designs coming soon</b><span>We’re preparing studies for this category.</span><a class="link-arrow" href="#start">Plan yours with us <span>↗</span></a></div>`;
+        track.scrollLeft = 0;
+        track.classList.remove('is-swapping');
+      }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 220);
+    };
+    const tabs = [...document.querySelectorAll('.fx__tab')];
+    tabs.forEach((t) => t.addEventListener('click', () => {
+      if (t.dataset.mode === mode) return;
+      mode = t.dataset.mode; pick = 'all';
+      tabs.forEach((x) => { const on = x === t; x.classList.toggle('is-on', on); x.setAttribute('aria-selected', on); });
+      document.getElementById('fx').dataset.mode = mode;
+      renderChips(); renderCards();
+    }));
+    chips.addEventListener('click', (e) => {
+      const b = e.target.closest('.fx__chip');
+      if (!b || b.dataset.key === pick) return;
+      pick = b.dataset.key; renderChips(); renderCards();
+    });
+    renderChips();
     track.innerHTML = FEATURED.map((p) => `
       <figure class="card">
         <img src="${renders[p.img] || ''}" alt="${p.title} — luxury interior design" loading="lazy">
+        <i class="card__tags"><em>${label('style', p.style)}</em><em>${label('space', p.space)}</em></i>
         <figcaption><b>${p.title}</b><span>${p.meta}</span></figcaption>
       </figure>`).join('');
     const step = (dir) => {

@@ -17,31 +17,58 @@ export function createOverlay() {
   const list = $('xp-list'), pipe = $('xp-pipe'), art = $('xp-art');
 
   // finale: once the camera has settled on the photograph's exact viewpoint,
-  // the 3D hands over to the photograph itself (a quick cross-fade in place)
+  // the 3D hands over to the photograph itself (a quick cross-fade in place);
+  // then the photo draws back from full screen into a frame on a dark gallery wall
   let finale = null;
+  const gallery = $('xp-gallery'), slot = $('gal-slot'), galUi = $('gal-ui');
   if (art && renders['finale']) {
     finale = document.createElement('img');
-    finale.className = 'xp__finale'; finale.alt = ''; finale.decoding = 'async';
+    finale.className = 'xp__finale'; finale.alt = 'The finished living room — concept study'; finale.decoding = 'async';
     finale.src = renders['finale'];
-    art.after(finale);
+    (gallery || art).after(finale);
   }
-  let lastF = -1;
+  const canvasEl = document.getElementById('scene-canvas');
+  let lastF = -1, rect = null;
   const FINALE_AT = 93.5, FINALE_LEN = 1.6; // build %: camera is in place from 91
+  const FRAME_AT = FINALE_AT + FINALE_LEN, FRAME_END = 98.4;
+  addEventListener('resize', () => { rect = null; lastF = -1; });
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  const ss = (v) => v * v * (3 - 2 * v);
   function setFinale(pct) {
     if (!finale) return;
-    const x = Math.max(0, Math.min(1, (pct - FINALE_AT) / FINALE_LEN));
-    const e = x * x * (3 - 2 * x);
-    // portrait: once the photo has taken over, the rest of the scroll pans across the room
-    const portrait = innerWidth < innerHeight;
-    const x0 = finaleFocus(innerWidth / innerHeight);
-    const t = portrait ? Math.max(0, Math.min(1, (pct - FINALE_AT - FINALE_LEN) / (99.4 - FINALE_AT - FINALE_LEN))) : 0;
-    const pan = x0 + (0.9 - x0) * (t * t * (3 - 2 * t));
-    const key = e * 1000 + pan;
-    if (Math.abs(key - lastF) < 0.002) return;
+    const e = ss(clamp((pct - FINALE_AT) / FINALE_LEN));
+    const t = ss(clamp((pct - FRAME_AT) / (FRAME_END - FRAME_AT)));
+    const key = Math.round(e * 1000) * 2000 + Math.round(t * 1000);
+    if (key === lastF) return;
     lastF = key;
     finale.style.opacity = e.toFixed(3);
     finale.style.visibility = e > 0.002 ? 'visible' : 'hidden';
-    finale.style.objectPosition = `${(pan * 100).toFixed(2)}% 50%`;
+    // the model sits under the photo: hide it once the photo is fully in
+    if (canvasEl) canvasEl.style.opacity = e > 0.995 ? '0' : '';
+    if (!slot) return;
+    const box = finale.parentElement, w = box.clientWidth, h = box.clientHeight;
+    if (!rect) {
+      const b = box.getBoundingClientRect(), r = slot.getBoundingClientRect();
+      rect = { l: r.left - b.left, t: r.top - b.top, w: r.width, h: r.height };
+      gallery.style.setProperty('--sb', `${(rect.t + rect.h).toFixed(0)}px`);
+      gallery.style.setProperty('--st', `${rect.t.toFixed(0)}px`);
+      galUi.style.setProperty('--sb', `${(rect.t + rect.h).toFixed(0)}px`);
+      galUi.style.setProperty('--st', `${rect.t.toFixed(0)}px`);
+      finale.style.left = `${rect.l}px`; finale.style.top = `${rect.t}px`;
+      finale.style.width = `${rect.w}px`; finale.style.height = `${rect.h}px`;
+    }
+    // t = 0: exactly the full-screen `cover` crop the 3D was matched to
+    const S0 = Math.max(w / rect.w, h / rect.h);
+    const W0 = rect.w * S0, f = finaleFocus(w / h);
+    const tx0 = w / 2 + (W0 - w) * (0.5 - f) - (rect.l + rect.w / 2);
+    const ty0 = h / 2 - (rect.t + rect.h / 2);
+    const sc = S0 + (1 - S0) * t;
+    finale.style.transform = `translate3d(${(tx0 * (1 - t)).toFixed(1)}px,${(ty0 * (1 - t)).toFixed(1)}px,0) scale(${sc.toFixed(4)})`;
+    finale.style.borderRadius = `${((w < h ? 12 : 14) * t / sc).toFixed(2)}px`;
+    gallery.style.opacity = ss(clamp(t / 0.55)).toFixed(3);
+    gallery.style.visibility = t > 0.001 ? 'visible' : 'hidden';
+    slot.style.opacity = ss(clamp((t - 0.6) / 0.4)).toFixed(3);
+    galUi.classList.toggle('is-on', t > 0.82);
   }
   const img = $('hero-stack');
   if (img) img.src = renders['hero-stack'] || renders['hero-masterpiece'] || '';

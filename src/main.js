@@ -15,6 +15,7 @@ import { renderFallback } from './components/scroll-experience/fallback.js';
 import { hasWebGL } from './utils/webgl.js';
 import { initSmoothScroll } from './utils/scroll.js';
 import { initI18n } from './i18n/i18n.js';
+import { initMarquee } from './components/home/marquee.js';
 
 gsap.registerPlugin(ScrollTrigger);
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -42,6 +43,7 @@ initHome();
 initProjects();
 initPages();
 initPlanner();
+initMarquee();
 initI18n(); // translate everything built so far, before headings are split into words
 initReveal();
 initMotion();

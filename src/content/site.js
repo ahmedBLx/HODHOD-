@@ -181,3 +181,28 @@ export const SOCIAL = {
 
 /** Newsletter: set an endpoint (Mailchimp/Formspree/your API) to collect emails. */
 export const NEWSLETTER = { endpoint: '' };
+
+/* ---------- Featured projects ----------
+   Two ways to browse: by design style and by type of space.
+   To add a design: drop its image in src/assets/renders/ and add a line here
+   with its style and space (keys from the two lists below). */
+export const FEATURED_STYLES = [
+  { key: 'modern', label: 'Modern' },
+  { key: 'contemporary', label: 'Contemporary' },
+  { key: 'classic', label: 'Classic' },
+  { key: 'neoclassic', label: 'Neo-Classic' },
+  { key: 'minimal', label: 'Minimal' },
+];
+export const FEATURED_SPACES = [
+  { key: 'house', label: 'House' },
+  { key: 'apartment', label: 'Apartment' },
+  { key: 'villa', label: 'Villa' },
+  { key: 'office', label: 'Office' },
+];
+export const FEATURED = [
+  { img: 'finale', title: 'The Living Room', meta: 'Concept Study · Travertine & Walnut', style: 'contemporary', space: 'apartment' },
+  { img: 'featured-1', title: 'The Obsidian Pavilion', meta: 'Signature Study · Living & Double Height', style: 'modern', space: 'villa' },
+  { img: 'featured-2', title: 'Calacatta Evening Lounge', meta: 'Signature Study · Stone, Oak & Brass', style: 'contemporary', space: 'villa' },
+  { img: 'featured-3', title: 'Linear Dining Suite', meta: 'Signature Study · Cove Light & Marble', style: 'modern', space: 'house' },
+  { img: 'study-living', title: 'Travertine Living Room', meta: '3D Model Study · Final Layer', style: 'contemporary', space: 'apartment' },
+];

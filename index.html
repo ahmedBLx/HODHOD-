@@ -131,7 +131,35 @@
           <a class="btn btn--solid" href="#start">Start Your Project <span class="arrow">↗</span></a>
         </div>
         <div class="xp__fallback" id="xp-fallback" hidden></div>
+
+        <!-- finale: the finished room hung on a dark gallery wall -->
+        <div class="xp__gallery" id="xp-gallery" aria-hidden="true">
+          <i class="gal__wall"></i><i class="gal__spot"></i>
+          <div class="gal__slot" id="gal-slot"></div>
+        </div>
+        <div class="gal__ui" id="gal-ui">
+          <span class="gal__num" aria-hidden="true">07</span>
+          <div class="gal__copy">
+            <p class="eyebrow">Finished</p>
+            <h2 class="gal__title">Designed to be <em>lived in.</em></h2>
+            <p class="gal__lede">Every layer you watched — structure, wiring, plaster, light — now quiet behind a room that simply feels right.</p>
+          </div>
+          <div class="gal__cap">
+            <b>The Living Room</b>
+            <span>Travertine, walnut slats, bouclé and leather — a warm contemporary study.</span>
+            <i>Concept study · Render</i>
+          </div>
+          <i class="gal__rail" aria-hidden="true"></i>
+        </div>
       </div>
+    </section>
+
+    <section class="marquee" id="marquee" aria-label="Beyond Walls — crafted interiors, from brick to keys">
+      <i class="mq__orn" aria-hidden="true"></i><i class="mq__rule" aria-hidden="true"></i>
+      <div class="mq__row mq__row--main" data-dir="1" aria-hidden="true"><div class="mq__track"></div></div>
+      <i class="mq__rule" aria-hidden="true"></i>
+      <div class="mq__row mq__row--sub" data-dir="-1" aria-hidden="true"><div class="mq__track"></div></div>
+      <i class="mq__orn" aria-hidden="true"></i>
     </section>
 
     <section class="philo" aria-labelledby="philo-title">
@@ -149,11 +177,19 @@
     <section class="featured" aria-labelledby="featured-title">
       <div class="container featured__grid">
         <div class="featured__intro" data-reveal>
-          <h2 id="featured-title">Featured Projects</h2>
+          <h2 id="featured-title" class="neon" data-no-i18n><span class="neon__a">Featured</span> <span class="neon__b">Projects</span></h2>
           <p>Explore our signature designs and transformations.</p>
           <a class="link-arrow" href="#projects">View All Projects <span>↗</span></a>
         </div>
         <div class="carousel">
+          <div class="fx" id="fx">
+            <div class="fx__mode" role="tablist" aria-label="Browse projects by">
+              <button type="button" role="tab" class="fx__tab is-on" data-mode="style" aria-selected="true">By Style</button>
+              <button type="button" role="tab" class="fx__tab" data-mode="space" aria-selected="false">By Space</button>
+              <i class="fx__pill" aria-hidden="true"></i>
+            </div>
+            <div class="fx__chips" id="fx-chips" role="group" aria-label="Filter"></div>
+          </div>
           <div class="carousel__track" id="carousel" tabindex="0" aria-label="Featured projects"></div>
           <div class="carousel__nav">
             <button type="button" class="round-btn" id="car-prev" aria-label="Previous project">‹</button>
