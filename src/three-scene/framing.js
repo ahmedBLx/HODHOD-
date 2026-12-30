@@ -13,7 +13,7 @@ const EL = 14 * Math.PI / 180;   // above the horizon: looks into the room past 
 /** state from target (x,y,z) + distance, at the fixed hero angle */
 function at(tx, ty, tz, d, fov = 28) {
   return {
-    tx, ty, tz, fov, shift: 1, fit: 1, center: 0, photo: 0, sx: 0, sy: 0,
+    tx, ty, tz, fov, shift: 1, fit: 1, center: 0, photo: 0, sx: 0, sy: 0, near: 0,
     px: tx + d * Math.sin(AZ) * Math.cos(EL),
     py: ty + d * Math.sin(EL),
     pz: tz + d * Math.cos(AZ) * Math.cos(EL),
@@ -23,7 +23,14 @@ function at(tx, ty, tz, d, fov = 28) {
 /** state from target + distance at a given azimuth/elevation (degrees) */
 function atAE(tx, ty, tz, d, az, el, fov) {
   const a = az * Math.PI / 180, e = el * Math.PI / 180;
-  return { tx, ty, tz, fov, shift: 1, fit: 1, center: 1, photo: 1,
+  return { tx, ty, tz, fov, shift: 1, fit: 1, center: 1, photo: 1, near: 0,
+    px: tx + d * Math.sin(a) * Math.cos(e), py: ty + d * Math.sin(e), pz: tz + d * Math.cos(a) * Math.cos(e) };
+}
+
+/** close-up on one detail: its own angle, real distance (no layout pull-back) */
+function close(tx, ty, tz, d, az = 27, el = 14, fov = 30) {
+  const a = az * Math.PI / 180, e = el * Math.PI / 180;
+  return { tx, ty, tz, fov, shift: 1, fit: 1, center: 0, photo: 0, sx: 0, sy: 0, near: 1,
     px: tx + d * Math.sin(a) * Math.cos(e), py: ty + d * Math.sin(e), pz: tz + d * Math.cos(a) * Math.cos(e) };
 }
 
@@ -36,6 +43,15 @@ export const CAMERA_STATES = {
   lift: at(-0.2, 2.1, -0.6, 17),      // ceiling: cove light, downlights and the pendant
   room: at(-0.8, 0.85, -0.7, 17.5),    // materials: travertine floor, stone and fluted oak
   furn: at(0.3, 0.7, 0, 16.5),      // furniture: the lounge group
+  // close-ups (zoom tour): each detail named on screen (see Callouts)
+  elec: close(-0.8, 1.5, -2.2, 7.6, 20, 9),          // conduits chased into the back wall
+  prep: close(-0.5, 1.3, -2.2, 8.4, 16, 7),          // plaster & paint coats sweeping across
+  prepOut: close(-0.3, 1.35, -2.0, 11.5, 20, 9),        // between coats: a breath back
+  ceil: close(-2.2, 2.5, -1.4, 5.3, 38, -10, 34),  // up into the ceiling corner: LED cove
+  floor: close(0.2, 0.1, 0.3, 7.8, 27, 32),          // screed and tiles, from above
+  fin: close(0.6, 1.3, -1.9, 8.4, 22, 8),            // slats, stone, door
+  sofa: close(-0.3, 0.6, -0.5, 9.2, 27, 16),         // the lounge group
+  decor: close(-0.6, 1.25, -1.5, 8.8, 24, 11),        // artwork, plants, cushions
   // final look: eye level, from the front — lines up with the finale photograph (finale.webp)
   // solved from the photo's room edges: 27° from the side, level, lens-shifted
   final: { ...atAE(0.8367, 1.6174, -0.7648, 7, 27.047, 0, 33.786), sx: -0.29953, sy: 0.19388 },
@@ -104,12 +120,15 @@ export function cameraFor(rig, w, h) {
   const k = (1 + (fitMax - 1) * rig.fit) * (1 + (side - 1) * rig.fit * (1 - c)) * (1 + (roomy - 1) * (1 - c));
   // photo (finale): the exact viewpoint of the finale photograph — no layout fitting
   const ph = rig.photo ?? 0;
-  const kk = (narrow ? k * 0.9 : k) * (1 - ph) + ph;
+  const nr = rig.near ?? 0;
+  // close-ups keep their real distance; tall screens step back a little to fit the width
+  const kNear = narrow ? 1 + (fitMax - 1) * 0.6 : 1;
+  const kk = ((narrow ? k * 0.9 : k) * (1 - ph) + ph) * (1 - nr) + kNear * nr;
   let ox = rig.px - rig.tx, oy = rig.py - rig.ty, oz = rig.pz - rig.tz;
   // phones: close-ups crop too hard on a tall screen, so keep a minimum distance
   if (narrow) {
     const d = Math.hypot(ox, oy, oz);
-    const minD = NARROW_MIN_D * (1 - ph) + d * ph;
+    const minD = (NARROW_MIN_D * (1 - ph) + d * ph) * (1 - nr);
     if (d < minD) { const m = minD / d; ox *= m; oy *= m; oz *= m; }
   }
   const z = rig.zoom ?? 1; // scroll dolly: < 1 pushes in, > 1 pulls back

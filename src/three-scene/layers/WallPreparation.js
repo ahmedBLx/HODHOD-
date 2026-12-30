@@ -20,6 +20,10 @@ export const PREP_LAYERS = [
   { key: 'paint', label: 'Final paint', t: 0.005 },
 ];
 
+/** When each coat starts sweeping (build %): spaced so the camera can zoom on each one. */
+export const PREP_AT = PREP_LAYERS.map((_, i) => 26.4 + i * 2.3);
+export const PREP_SWEEP = 2.2;
+
 export function buildWallPreparation(ctx) {
   const { M, walls } = ctx;
   const items = [];
@@ -60,15 +64,15 @@ export function buildWallPreparation(ctx) {
 
   function animate(tl) {
     items.forEach(({ bPlane, lPlane, bGroup, lGroup, i }) => {
-      const at = 27.2 + i * 1.15;
-      tl.fromTo(bPlane, { constant: ROOM.x0 - 0.1 }, { constant: 3.1, duration: 3.4, ease: 'power1.inOut' }, at);
-      tl.fromTo(lPlane, { constant: ROOM.z0 - 0.1 }, { constant: 2.4, duration: 3.0, ease: 'power1.inOut' }, at + 0.5);
+      const at = PREP_AT[i];
+      tl.fromTo(bPlane, { constant: ROOM.x0 - 0.1 }, { constant: 3.1, duration: PREP_SWEEP, ease: 'power1.inOut' }, at);
+      tl.fromTo(lPlane, { constant: ROOM.z0 - 0.1 }, { constant: 2.4, duration: PREP_SWEEP - 0.2, ease: 'power1.inOut' }, at + 0.3);
       // separate outward (into the room) then return — exploded section
       const d = (i + 1) * 0.12;
-      tl.fromTo(bGroup.position, { z: 0 }, { z: d, duration: 1.6, ease: 'power2.inOut' }, 34.9);
-      tl.to(bGroup.position, { z: 0, duration: 1.8, ease: 'power2.inOut' }, 37.0);
-      tl.fromTo(lGroup.position, { x: 0 }, { x: d, duration: 1.6, ease: 'power2.inOut' }, 35.1);
-      tl.to(lGroup.position, { x: 0, duration: 1.8, ease: 'power2.inOut' }, 37.2);
+      tl.fromTo(bGroup.position, { z: 0 }, { z: d, duration: 1.0, ease: 'power2.inOut' }, 37.9);
+      tl.to(bGroup.position, { z: 0, duration: 1.0, ease: 'power2.inOut' }, 39.1);
+      tl.fromTo(lGroup.position, { x: 0 }, { x: d, duration: 1.0, ease: 'power2.inOut' }, 38.0);
+      tl.to(lGroup.position, { x: 0, duration: 1.0, ease: 'power2.inOut' }, 39.2);
     });
   }
 

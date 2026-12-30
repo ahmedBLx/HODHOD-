@@ -18,6 +18,8 @@ import { initI18n } from './i18n/i18n.js';
 import { initMarquee } from './components/home/marquee.js';
 
 gsap.registerPlugin(ScrollTrigger);
+// phones: the address bar showing/hiding must not re-measure every trigger mid-scroll
+ScrollTrigger.config({ ignoreMobileResize: true });
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 initSmoothScroll();
 

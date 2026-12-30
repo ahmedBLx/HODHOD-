@@ -19,14 +19,33 @@ export async function initExperience({ overlay, onProgress }) {
 
   const { createSceneCanvas } = await import('../../three-scene/SceneCanvas.js');
   const exp = await createSceneCanvas({ canvas, quality, reducedMotion: reduced, onProgress });
+  const { createCallouts } = await import('../../three-scene/Callouts.js');
+  const callouts = createCallouts(section.querySelector('.xp__sticky'));
+  let buildP = 0;
 
   let dirty = 3; // frames to draw
   const touch = (n = 2) => { dirty = Math.max(dirty, n); };
 
-  const size = () => { exp.resize(window.innerWidth, window.innerHeight); touch(); };
+  // phones: the address bar showing/hiding changes only the height — the canvas is
+  // sized to the large viewport, so that must not rebuild buffers or re-measure the page
+  let lastW = 0, lastH = 0;
+  const size = () => {
+    const w = window.innerWidth;
+    let h = window.innerHeight;
+    if (quality.mobile && w === lastW) { if (h <= lastH) return false; }
+    lastW = w; lastH = h;
+    exp.resize(w, h); touch();
+    return true;
+  };
   size();
   let rT;
-  window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { size(); ScrollTrigger.refresh(); }, 150); });
+  window.addEventListener('resize', () => {
+    clearTimeout(rT);
+    rT = setTimeout(() => {
+      const wChanged = window.innerWidth !== lastW;
+      if (size() && (!quality.mobile || wChanged)) ScrollTrigger.refresh();
+    }, 150);
+  });
 
   // Two timelines driven by one smoothed scroll value s (0..100):
   //  · build  — the construction (0..100 of its own scale)
@@ -48,7 +67,8 @@ export async function initExperience({ overlay, onProgress }) {
     const p = s < REWIND ? 0 : (s - REWIND) / (100 - REWIND);
     tl.progress(Math.min(1, Math.max(0, p)));
     ctl.progress(s / 100);
-    overlay.update(s < REWIND ? 0 : p * 100, s);
+    buildP = s < REWIND ? 0 : p * 100;
+    overlay.update(buildP, s);
     overlay.handoff(s);
     touch();
   };
@@ -87,13 +107,14 @@ export async function initExperience({ overlay, onProgress }) {
 
   // render on demand: light frames while moving, one sharp frame when settled
   let idleTimer = 0, sharpFrame = false;
-  const settle = () => { if (exp.setDetail('still')) { sharpFrame = true; touch(1); } };
+  const settle = () => { exp.settled(); touch(1); if (exp.setDetail('still')) sharpFrame = true; };
   const tick = () => {
     if (!dirty || !visible || document.hidden || document.body.dataset.route !== 'home') return;
     dirty--;
     if (!sharpFrame) exp.setDetail('motion');
     sharpFrame = false;
     exp.render(0);
+    callouts.update(buildP, exp.camera, window.innerWidth, lastH || window.innerHeight);
     clearTimeout(idleTimer);
     idleTimer = setTimeout(settle, 220);
   };
@@ -105,7 +126,7 @@ export async function initExperience({ overlay, onProgress }) {
   if (quality.capture) {
     window.__bw = {
       // p = build percent (0..100); s = scroll percent
-      setProgress(p) { trigger.disable(false); gsap.killTweensOf(state); state.s = buildToScroll(p); apply(); exp.render(0); },
+      setProgress(p) { trigger.disable(false); gsap.killTweensOf(state); state.s = buildToScroll(p); apply(); exp.render(0); callouts.update(buildP, exp.camera, window.innerWidth, lastH || window.innerHeight); },
       setScroll(sv) { trigger.disable(false); gsap.killTweensOf(state); state.s = sv; apply(); exp.render(0); },
       scrollTo(p) { scrollToY(trigger.start + (trigger.end - trigger.start) * (buildToScroll(p) / 100), { instant: true }); },
       exp, tl, trigger,

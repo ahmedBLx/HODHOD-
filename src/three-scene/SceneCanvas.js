@@ -28,7 +28,7 @@ import { createCameraRig } from './CameraRig.js';
 const named = (name) => { const g = new THREE.Group(); g.name = name; return g; };
 
 export async function createSceneCanvas({ canvas, quality, reducedMotion, onProgress = () => {} }) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !!quality.alphaCapture, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!quality.capture });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !!quality.alphaCapture || !!quality.direct, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!quality.capture });
   let dpr = quality.dpr;
   renderer.setPixelRatio(dpr);
   quality.aniso = Math.min(16, renderer.capabilities.getMaxAnisotropy());
@@ -108,18 +108,24 @@ export async function createSceneCanvas({ canvas, quality, reducedMotion, onProg
   const rig = createCameraRig({ reducedMotion });
 
   /* ---- post: 4x MSAA HDR buffer → subtle bloom (LEDs only) → tone map/sRGB ---- */
-  const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: quality.msaa });
-  const composer = new EffectComposer(renderer, rt);
-  composer.addPass(new RenderPass(scene, camera));
-  let bloom = null;
-  if (quality.bloom) {
-    bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.2, 0.5, 1.7);
-    composer.addPass(bloom);
+  let rt = null, composer = null;
+  if (!quality.direct) {
+    rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: quality.msaa });
+    composer = new EffectComposer(renderer, rt);
+    composer.addPass(new RenderPass(scene, camera));
+    if (quality.bloom) composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.2, 0.5, 1.7));
+    composer.addPass(new OutputPass());
   }
-  composer.addPass(new OutputPass());
 
   // shadow casting off for very thin/emissive things
   scene.traverse((o) => { if (o.isMesh && o.material && o.material.emissive && o.material.emissiveIntensity === 0 && o.material === M.led) o.castShadow = false; });
+  // small parts (boxes, sockets, wires, books…) add draw calls to the shadow pass but no visible shadow
+  scene.traverse((o) => {
+    if (!o.isMesh || !o.castShadow || o.isInstancedMesh) return;
+    if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+    const s = o.getWorldScale(new THREE.Vector3());
+    if (o.geometry.boundingSphere.radius * Math.max(s.x, s.y, s.z) < 0.09) o.castShadow = false;
+  });
 
   /** Builds every scroll animation into one timeline (positions are percent). */
   function buildTimeline(tl) {
@@ -156,8 +162,7 @@ export async function createSceneCanvas({ canvas, quality, reducedMotion, onProg
     const r = effDpr();
     renderer.setPixelRatio(r);
     renderer.setSize(w, h, false);
-    composer.setPixelRatio(r);
-    composer.setSize(w, h);
+    if (composer) { composer.setPixelRatio(r); composer.setSize(w, h); }
   }
   /** Switch render detail; returns true if the buffers changed. */
   function setDetail(level) {
@@ -187,11 +192,16 @@ export async function createSceneCanvas({ canvas, quality, reducedMotion, onProg
     }
   }
 
+  let frameNo = 0, forceShadow = true;
+  if (quality.direct && quality.shadows) renderer.shadowMap.autoUpdate = false;
   function render(time = 0) {
     adapt(performance.now());
     if (blueprint.lines.visible) blueprint.material.uniforms.uTime.value = time;
     rig.apply(camera, width, height, time);
-    if (quality.alphaCapture) renderer.render(scene, camera); // transparent stills
+    // phones: the sun's shadow map follows every other frame while the room is moving
+    if (quality.direct && quality.shadows) renderer.shadowMap.needsUpdate = (++frameNo & 1) === 0 || forceShadow;
+    forceShadow = false;
+    if (quality.alphaCapture || !composer) renderer.render(scene, camera);
     else composer.render();
   }
 
@@ -205,13 +215,22 @@ export async function createSceneCanvas({ canvas, quality, reducedMotion, onProg
       });
     });
     envRT.dispose();
-    rt.dispose();
-    composer.dispose();
+    if (rt) rt.dispose();
+    if (composer) composer.dispose();
     renderer.dispose();
   }
 
+  // compile every shader now (all layers are still visible here) and draw one
+  // frame with shadows, so no program is built in the middle of a scroll
+  rig.apply(camera, 800, 600);
+  renderer.compile(scene, camera);
+  renderer.setSize(8, 8, false);
+  if (composer) composer.setSize(8, 8);
+  if (composer) composer.render(); else renderer.render(scene, camera);
+
   onProgress(1);
-  return { renderer, scene, camera, rig, buildTimeline, buildCameraTimeline, resize, render, setDetail, dispose, textures: T, getDpr: () => dpr };
+  return {
+    settled() { forceShadow = true; }, renderer, scene, camera, rig, buildTimeline, buildCameraTimeline, resize, render, setDetail, dispose, textures: T, getDpr: () => dpr };
 }
 
 /** Glowing champagne-gold perimeter line & subtle warm floor wash under the plinth. */

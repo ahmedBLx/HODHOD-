@@ -22,7 +22,7 @@ export function detectQuality() {
 
   let dpr, maxDpr, minDpr;
   if (low) { dpr = maxDpr = Math.min(native, 1.5); minDpr = 1; }
-  else if (mobile) { maxDpr = dpr = Math.min(native, 2.25); minDpr = Math.min(native, 1.5); } // phones: one sharp, fixed resolution
+  else if (mobile) { maxDpr = dpr = Math.min(native, 2); minDpr = Math.min(native, 1.5); } // phones: one sharp, fixed resolution (native 4× MSAA on top)
   else { maxDpr = Math.min(Math.max(native, 1.5), 2); dpr = maxDpr; minDpr = 1; }
 
   // ?dpr=1.25 pins the render resolution (filming / testing)
@@ -43,6 +43,9 @@ export function detectQuality() {
     shadowSize: low ? 1024 : mobile ? 2048 : 4096,
     msaa: low ? 2 : 4,
     bloom: !low && !mobile,
+    // phones draw straight to the screen with the browser's own 4× MSAA: no HDR
+    // offscreen buffer, no resolve, no full-screen output pass (tile GPUs do this for free)
+    direct: mobile || low,
     dpr,
     maxDpr,
     minDpr,
