@@ -2,6 +2,7 @@
  * Home page sections below the transformation + global footer behaviour:
  * philosophy band, featured-projects carousel, newsletter, social links.
  */
+import { initPhiloSweep } from './philoSweep.js';
 import { PHILOSOPHY, SOCIAL, NEWSLETTER, FEATURED, FEATURED_STYLES, FEATURED_SPACES } from '../../content/site.js';
 import { renders } from '../../utils/renders.js';
 
@@ -11,7 +12,7 @@ export function initHome() {
   const ph = document.getElementById('philo-items');
   if (ph) {
     ph.innerHTML = PHILOSOPHY.map((p, i) => `
-      <li class="${i === 0 ? 'is-lit' : ''}" data-reveal>
+      <li data-reveal>
         <div class="philo__top">
           <span class="philo__icon philo__icon--${p.icon}"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#i-${p.icon}"/></svg></span>
           <span class="philo__num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
@@ -20,6 +21,7 @@ export function initHome() {
         <small class="philo__sub">${p.sub || ''}</small>
       </li>`).join('');
   }
+  initPhiloSweep(document.getElementById('philo-items'));
   const sigDots = document.getElementById('philo-sig-dots');
   if (sigDots) {
     sigDots.innerHTML = ['mb-travertine', 'mb-walnut', 'mb-boucle', 'mb-leather']

@@ -37,6 +37,7 @@ export function createOverlay() {
     palEl.style.setProperty('--dot-stone', `url(${renders['tex-travertine']})`);
   }
   const canvasEl = document.getElementById('scene-canvas');
+  const xpSection = slot ? slot.closest('.xp') : null;
   let lastF = -1, rect = null;
   const FINALE_AT = 93.5, FINALE_LEN = 1.6; // build %: camera is in place from 91
   const FRAME_AT = FINALE_AT + FINALE_LEN, FRAME_END = 98.4;
@@ -76,7 +77,11 @@ export function createOverlay() {
     const sc = S0 + (1 - S0) * t;
     finale.style.transform = `translate3d(${(tx0 * (1 - t)).toFixed(1)}px,${(ty0 * (1 - t)).toFixed(1)}px,0) scale(${sc.toFixed(4)})`;
     finale.style.borderRadius = `${((w < h ? 12 : 14) * t / sc).toFixed(2)}px`;
-    gallery.style.opacity = ss(clamp(t / 0.55)).toFixed(3);
+    const go = ss(clamp(t / 0.55));
+    gallery.style.opacity = go.toFixed(3);
+    // phones: when the address bar hides, the screen is taller than the pinned frame —
+    // the strip below it takes the gallery wall's colour so nothing shows through
+    if (xpSection) xpSection.style.setProperty('--gal-o', (e > 0.995 ? Math.max(go, 1) : go).toFixed(3));
     gallery.style.visibility = t > 0.001 ? 'visible' : 'hidden';
     slot.style.opacity = ss(clamp((t - 0.6) / 0.4)).toFixed(3);
     galUi.classList.toggle('is-on', t > 0.82);
