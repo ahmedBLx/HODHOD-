@@ -173,10 +173,7 @@ export const PHILOSOPHY = [
 
 /** Social links — add your real profile URLs. Empty links are hidden. */
 export const SOCIAL = {
-  instagram: '',
-  behance: '',
-  pinterest: '',
-  linkedin: '',
+  instagram: 'https://www.instagram.com/ahmed_hodieb_interior_design?hvrq=ODY3cndjcTJuamF6',
 };
 
 /** Newsletter: set an endpoint (Mailchimp/Formspree/your API) to collect emails. */

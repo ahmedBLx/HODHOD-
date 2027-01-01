@@ -7,6 +7,7 @@
   <meta name="claude:search" content="Website for an interior design studio. The home page opens on a dark, warm hero with an exploded 3D living room, a numbered list of seven construction stages on the right and a timeline along the bottom; scrolling builds the room layer by layer from brick to final styling. Also pages for services, process, projects, about and a contact project planner. Also: architecture studio website, scroll-driven 3D, luxury interior landing page.">
   <meta name="description" content="Beyond Walls Interior Design. From raw materials to refined living — we design beyond walls." />
   <meta name="theme-color" content="#0a0909" />
+  <link id="site-favicon" rel="icon" type="image/png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Manrope:wght@300;400;500;600&family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet" />
@@ -32,17 +33,6 @@
   <div class="boot-bar" id="boot-bar" aria-hidden="true"><span id="boot-fill"></span></div>
 
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="bw-mark" viewBox="0 0 64 56">
-      <g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">
-        <path d="M5 14 L32 1 L59 14" opacity=".55"/>
-        <path d="M8 40 L32 52 L56 40 L32 28 Z"/>
-        <path d="M8 40 V19 L32 7 V28"/>
-        <path d="M32 7 L56 19 V40"/>
-        <path d="M14 24 L24 19 V27 L14 32 Z" opacity=".8"/>
-        <path d="M43 33 V23 L50 26.5 V36.5"/>
-        <path d="M20 43 L32 37 L44 43" opacity=".45"/>
-      </g>
-    </symbol>
     <symbol id="i-bulb" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M11 18a7 7 0 1 1 10 0c-1.2 1.1-2 2.3-2 3.8V23h-6v-1.2c0-1.5-.8-2.7-2-3.8Z"/><path d="M13 26h6M14 29h4M16 2v2M5 13H3M29 13h-2M7.5 5.5 9 7M24.5 5.5 23 7"/></g></symbol>
     <symbol id="i-diamond" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M4 12 9 5h14l5 7-12 15Z"/><path d="M4 12h24M12 5l-3 7 7 15 7-15-3-7M9 12h14"/></g></symbol>
     <symbol id="i-clock" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><circle cx="16" cy="16" r="12"/><path d="M16 8v8l5 3M16 4v1.5M16 26.5V28M4 16h1.5M26.5 16H28"/></g></symbol>
@@ -57,7 +47,7 @@
   <!-- ===================== NAVIGATION ===================== -->
   <header class="nav" id="nav">
     <a class="brand brand--header" href="#home" aria-label="Beyond Walls Interior Design — home">
-      <svg class="brand__mark" viewBox="0 0 64 56" aria-hidden="true"><use href="#bw-mark"/></svg>
+      <img class="brand__mark" data-brand-logo alt="" width="731" height="484" decoding="async" />
       <span class="brand__word">Beyond Walls<small class="brand__sub"><i></i>Interior Design<i></i></small></span>
     </a>
     <nav class="nav__links" id="nav-links" aria-label="Primary">
@@ -117,8 +107,7 @@
           <div class="xp__cue" id="xp-cue" aria-hidden="true"><span class="xp__mouse"><i></i></span><span>Scroll to Discover</span></div>
           <div class="xp__loader" id="xp-loader" role="status" aria-live="polite">
             <span class="xp__loader-mark" aria-hidden="true">
-              <svg viewBox="0 0 64 56"><use href="#bw-mark"/></svg>
-              <svg viewBox="0 0 64 56" class="is-draw"><use href="#bw-mark"/></svg>
+              <img data-brand-logo alt="" width="731" height="484" decoding="async" />
             </span>
             <span class="xp__loader-text">Preparing your space <b id="xp-loader-pct">0%</b></span>
             <span class="xp__loader-line" aria-hidden="true"><i></i></span>
@@ -456,26 +445,16 @@
     <div class="container footer__grid">
       <div class="footer__brand">
         <a class="brand brand--stack" href="#home" aria-label="Beyond Walls — home">
-          <svg class="brand__mark" viewBox="0 0 64 56" aria-hidden="true"><use href="#bw-mark"/></svg>
+          <img class="brand__mark" data-brand-logo alt="" width="731" height="484" decoding="async" />
           <span class="brand__word">Beyond Walls<small class="brand__sub"><i></i>Interior Design<i></i></small></span>
         </a>
         <p class="footer__tag">More Than Design. It’s a Way of Living.</p>
       </div>
-      <form class="footer__news" id="news-form" novalidate>
-        <h3>Stay Inspired</h3>
-        <p>Get the latest design ideas and projects.</p>
-        <div class="news__row">
-          <label class="sr-only" for="news-email">Your email address</label>
-          <input id="news-email" type="email" placeholder="Your Email Address" autocomplete="email" required />
-          <button class="btn btn--sand" type="submit">Subscribe</button>
-        </div>
-        <p class="news__status" id="news-status" role="status" aria-live="polite"></p>
-      </form>
       <div class="footer__contact">
         <h3>Let’s Create Together</h3>
         <p>Share your project idea with us.</p>
         <div class="footer__row">
-          <a class="btn btn--outline" href="#start">Contact Us <span class="arrow">↗</span></a>
+          <a class="btn btn--contact" href="#start">Contact Us</a>
           <ul class="social" id="social"></ul>
         </div>
       </div>

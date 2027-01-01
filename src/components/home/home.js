@@ -5,9 +5,19 @@
 import { initPhiloSweep } from './philoSweep.js';
 import { PHILOSOPHY, SOCIAL, NEWSLETTER, FEATURED, FEATURED_STYLES, FEATURED_SPACES } from '../../content/site.js';
 import { renders } from '../../utils/renders.js';
+import faviconUrl from '../../assets/favicon.png';
 
 
 export function initHome() {
+  /* brand logo mark (header, loader, footer) + favicon */
+  if (renders['brand-logo-mark']) {
+    document.querySelectorAll('[data-brand-logo]').forEach((img) => {
+      img.src = renders['brand-logo-mark'];
+    });
+  }
+  const fav = document.getElementById('site-favicon');
+  if (fav && faviconUrl) fav.href = faviconUrl;
+
   /* philosophy */
   const ph = document.getElementById('philo-items');
   if (ph) {
