@@ -204,5 +204,11 @@ export const FEATURED = [
   { img: 'featured-1', title: 'The Obsidian Pavilion', meta: 'Signature Study · Living & Double Height', style: 'modern', space: 'villa' },
   { img: 'featured-2', title: 'Calacatta Evening Lounge', meta: 'Signature Study · Stone, Oak & Brass', style: 'contemporary', space: 'villa' },
   { img: 'featured-3', title: 'Linear Dining Suite', meta: 'Signature Study · Cove Light & Marble', style: 'modern', space: 'house' },
+  { img: 'featured-classic-villa', title: 'The Heritage Salon', meta: 'Signature Study · Walnut Boiserie & Marble', style: 'classic', space: 'villa' },
+  { img: 'featured-classic-house', title: 'Gilded Dining Room', meta: 'Signature Study · Classic Moldings & Brass', style: 'classic', space: 'house' },
+  { img: 'featured-neoclassic-apt', title: 'The Atelier Residence', meta: 'Signature Study · Brass Inlays & Bouclé', style: 'neoclassic', space: 'apartment' },
+  { img: 'featured-neoclassic-office', title: 'Executive Heritage Suite', meta: 'Signature Study · Walnut Library & Stone Desk', style: 'neoclassic', space: 'office' },
+  { img: 'featured-minimal-apt', title: 'Monolith Quiet Sanctuary', meta: 'Signature Study · Travertine & Shadow-Gap Light', style: 'minimal', space: 'apartment' },
+  { img: 'featured-minimal-office', title: 'The Architectural Studio', meta: 'Signature Study · Basalt, Oak & Linear Brass', style: 'minimal', space: 'office' },
   { img: 'study-living', title: 'Travertine Living Room', meta: '3D Model Study · Final Layer', style: 'contemporary', space: 'apartment' },
 ];
