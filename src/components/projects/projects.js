@@ -4,6 +4,7 @@
 import { renders } from '../../utils/renders.js';
 
 const PROJECTS = [
+  { img: 'featured-contemp-apt-1', badge: 'Signature Study', title: 'The Travertine Living Suite', meta: 'Contemporary living suite · travertine wall, walnut slats & brass ring' },
   { img: 'featured-1', badge: 'Signature Study', title: 'The Obsidian Pavilion', meta: 'Double-height living · curving LED cove & travertine' },
   { img: 'featured-2', badge: 'Signature Study', title: 'Calacatta Evening Lounge', meta: 'Private lounge · book-matched marble, walnut & brass' },
   { img: 'featured-3', badge: 'Signature Study', title: 'Linear Dining Suite', meta: 'Open dining & salon · recessed warm light & stone' },
@@ -13,9 +14,7 @@ const PROJECTS = [
   { img: 'featured-neoclassic-office', badge: 'Signature Study', title: 'Executive Heritage Suite', meta: 'Private executive office · bespoke walnut joinery & dark stone' },
   { img: 'featured-minimal-apt', badge: 'Signature Study', title: 'Monolith Quiet Sanctuary', meta: 'Warm minimal apartment · monolithic stone & recessed cove' },
   { img: 'featured-minimal-office', badge: 'Signature Study', title: 'The Architectural Studio', meta: 'Minimal executive studio · smoked oak, basalt & linear pendant' },
-  { img: 'study-exploded', badge: '3D Model Study', title: 'Exploded Axonometric', meta: 'Layer study · structure to final reveal' },
-  { img: 'study-ceiling', badge: '3D Model Study', title: 'Ceiling & Light', meta: 'Lighting study · gypsum cove & ring pendant' },
-  { img: 'stage-5', badge: '3D Model Study', title: 'Material Layer', meta: 'Finish study · stone, oak & bronze' },
+  { img: 'featured-contemp-apt-2', badge: 'Signature Study', title: 'Amber Terrace Residence', meta: 'Evening terrace lounge · smoked walnut, limestone & alabaster light' },
 ];
 
 export function initProjects() {

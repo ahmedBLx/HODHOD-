@@ -200,7 +200,7 @@ export const FEATURED_SPACES = [
   { key: 'office', label: 'Office' },
 ];
 export const FEATURED = [
-  { img: 'finale', title: 'The Living Room', meta: 'Concept Study · Travertine & Walnut', style: 'contemporary', space: 'apartment' },
+  { img: 'featured-contemp-apt-1', title: 'The Travertine Living Suite', meta: 'Signature Study · Travertine & Walnut', style: 'contemporary', space: 'apartment' },
   { img: 'featured-1', title: 'The Obsidian Pavilion', meta: 'Signature Study · Living & Double Height', style: 'modern', space: 'villa' },
   { img: 'featured-2', title: 'Calacatta Evening Lounge', meta: 'Signature Study · Stone, Oak & Brass', style: 'contemporary', space: 'villa' },
   { img: 'featured-3', title: 'Linear Dining Suite', meta: 'Signature Study · Cove Light & Marble', style: 'modern', space: 'house' },
@@ -210,5 +210,5 @@ export const FEATURED = [
   { img: 'featured-neoclassic-office', title: 'Executive Heritage Suite', meta: 'Signature Study · Walnut Library & Stone Desk', style: 'neoclassic', space: 'office' },
   { img: 'featured-minimal-apt', title: 'Monolith Quiet Sanctuary', meta: 'Signature Study · Travertine & Shadow-Gap Light', style: 'minimal', space: 'apartment' },
   { img: 'featured-minimal-office', title: 'The Architectural Studio', meta: 'Signature Study · Basalt, Oak & Linear Brass', style: 'minimal', space: 'office' },
-  { img: 'study-living', title: 'Travertine Living Room', meta: '3D Model Study · Final Layer', style: 'contemporary', space: 'apartment' },
+  { img: 'featured-contemp-apt-2', title: 'Amber Terrace Residence', meta: 'Signature Study · Smoked Oak & Terrace', style: 'contemporary', space: 'apartment' },
 ];
